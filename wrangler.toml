@@ -1,0 +1,19 @@
+name = "kopfrechenarena"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2026-11-26"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kopfrechenarena"
+database_id = "fa652a58-af92-4cb6-bf58-133e3530b46b"
+
+[triggers]
+crons = ["17 * * * *"]
