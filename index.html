@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="arena-api" content="">
+<meta name="theme-color" content="#f8f5ff">
+<title>Kopfrechenarena</title>
+<style>
+:root {
+  color-scheme: light dark;
+  font: 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --bg:#f8f5ff; --card:#fff; --text:#292345; --muted:#565473; --line:#e1daf2;
+  --ink:#392765; --accent:#5a3a9d; --accent-end:#6845ae; --soft:#eee5fc; --mint:#daf4e9; --green:#175f50;
+  --blue:#e4f1ff; --blue-ink:#245382; --rose:#fce5ee; --red:#96294f; --amber:#fff0ca; --gold:#744b0c;
+  --shadow:0 12px 34px #46307413; --hero:#ede2ff; --hero-glow:#daf4eb; --hero-end:#fff0e8;
+  --page-wash:#eefaf7; --shape:#6952a518; --shape-strong:#6952a537;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#131626; --card:#1b2036; --text:#eff0ff; --muted:#b2bbd5; --line:#373e5a;
+    --ink:#e4dcff; --accent:#5540d5; --soft:#322951; --mint:#1b423b; --green:#83e2c7;
+    --blue:#213956; --blue-ink:#a2ccff; --rose:#482737; --red:#ffafc7; --amber:#493a20; --gold:#ffe0a1;
+    --accent-end:#7144b9; --hero:#342850; --hero-glow:#24464a; --hero-end:#472e44;
+    --page-wash:#172732; --shape:#e4dcff15; --shape-strong:#e4dcff36;
+  }
+}
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:linear-gradient(155deg,var(--bg) 30%,var(--page-wash));color:var(--text);min-width:290px}
+button,input,select,textarea {font:inherit}
+button,input,select,textarea,a {touch-action:manipulation}
+button {cursor:pointer}
+button:disabled {cursor:default;opacity:.54}
+:focus-visible {outline:3px solid #8773f9;outline-offset:3px}
+button, .button {
+  min-height:44px; padding:.58rem .9rem; border:1px solid var(--line); border-radius:12px;
+  font-weight:650; background:var(--card); color:var(--text); text-decoration:none;
+}
+button:hover:not(:disabled), .button:hover {border-color:#8f7ce3}
+button.primary {background:linear-gradient(120deg,var(--accent),var(--accent-end));color:white;border-color:transparent}
+button.quiet {background:transparent;border-color:transparent;color:var(--muted)}
+button.danger {color:var(--red)}
+input:not([type=checkbox]),select,textarea {
+  border:1px solid var(--line); background:var(--card); color:var(--text);
+  border-radius:12px; min-height:44px; padding:.58rem .75rem; width:100%;
+}
+input[type=checkbox] {accent-color:var(--accent);width:18px;height:18px;margin:.1rem .35rem .1rem 0;vertical-align:middle}
+textarea {resize:vertical}
+label {display:block;font-weight:630}
+label input,label textarea,label select {display:block;margin-top:.35rem}
+label input[type=checkbox] {display:inline-block;margin-top:0}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(2rem,5vw,3.65rem);line-height:1.03;letter-spacing:-.059em}
+h2 {font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.15;letter-spacing:-.025em}
+h3 {font-size:1rem;line-height:1.25}
+p {line-height:1.5}
+small,.subtle {color:var(--muted);font-size:.9rem}
+p[role=status], p[role=alert] {overflow-wrap:anywhere}
+.stack {display:grid;gap:1rem}
+.layout {display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(280px,.55fr);align-items:start}
+.row {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.between {justify-content:space-between}
+.spread {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.75rem}
+.panel {border:1px solid var(--line);border-radius:20px;padding:clamp(1rem,3vw,1.6rem);background:var(--card);box-shadow:var(--shadow);min-width:0}
+.site-header {max-width:1180px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.wordmark {display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.08rem;letter-spacing:-.032em}
+.brand-icon {display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--accent);color:white;font-size:1.35rem}
+main {width:min(1136px,calc(100% - 38px));margin:12px auto 48px}
+.hero {
+  position:relative;isolation:isolate;overflow:hidden;color:var(--text);min-height:240px;padding:clamp(1.25rem,4vw,3rem);
+  display:grid;align-content:center;gap:1rem;border-radius:26px;
+  border:1px solid var(--line);
+  background:radial-gradient(ellipse at 90% 5%,var(--hero-glow),transparent 60%),linear-gradient(120deg,var(--hero),var(--hero-end));
+}
+.hero::before,.hero::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+.hero::before {
+  inset:0;background:radial-gradient(circle,var(--shape-strong) 1px,transparent 1.5px);
+  background-size:20px 20px;mask-image:linear-gradient(90deg,transparent 40%,#000);
+}
+.hero::after {
+  right:-3.5rem;top:-5.25rem;width:17rem;aspect-ratio:1;border:1px solid var(--shape-strong);
+  border-radius:3.5rem;transform:rotate(30deg);box-shadow:0 0 0 1.4rem var(--shape);
+}
+.hero p {max-width:46ch;color:var(--muted)}
+.hero-art {min-height:340px}
+.hero-art .equation-preview {
+  justify-self:end;margin:.35rem .25rem 0;padding:.15rem .75rem;border:1px solid var(--shape-strong);
+  border-radius:14px;transform:rotate(-7deg);color:var(--ink);background:var(--soft);font-size:clamp(1.8rem,6vw,3.35rem);font-weight:800;
+}
+.eyebrow {color:inherit;font-size:.87rem;font-weight:750;letter-spacing:.045em}
+.tile {
+  display:grid;gap:.25rem;align-content:start;justify-items:start;text-align:left;min-height:116px;
+  border-radius:17px;padding:.9rem 1rem;font-size:1.05rem;
+  background:linear-gradient(145deg,var(--card) 35%,var(--tile-color,var(--soft)));
+}
+.tile:nth-child(3n+2) {--tile-color:var(--mint)}
+.tile:nth-child(3n) {--tile-color:var(--blue)}
+.tile:nth-child(4n) {--tile-color:var(--rose)}
+.tile.chip[aria-pressed=true] {box-shadow:inset 0 0 0 1px #8c78e1}
+.tile-icon {display:grid;place-items:center;min-width:36px;height:36px;padding:0 .45rem;border-radius:9px;background:var(--soft);color:var(--ink);font-weight:800}
+.tile:nth-child(3n+2) .tile-icon {background:var(--mint);color:var(--green)}
+.tile:nth-child(3n) .tile-icon {background:var(--blue);color:var(--blue-ink)}
+.chip[aria-pressed=true] {background:var(--soft);color:var(--ink);border-color:#8c78e1}
+.fieldset {display:grid;gap:.55rem;border:0;margin:0;padding:0;min-width:0}
+.fieldset legend {font-weight:750;margin-bottom:.45rem}
+.pill {display:inline-flex;align-items:center;min-height:29px;background:var(--soft);color:var(--ink);font-size:.88rem;font-weight:700;padding:.2rem .63rem;border-radius:20px}
+.notice,.error-box,.solution {padding:.8rem 1rem;border-radius:13px;background:var(--soft);color:var(--ink)}
+.error-box {background:var(--rose);color:var(--red)}
+.solution {background:var(--mint);color:var(--green)}
+.warning {background:var(--amber);color:var(--gold)}
+.result-head {font-size:clamp(2.5rem,8vw,5rem);font-weight:850;line-height:1}
+.result-feedback {
+  padding:.85rem 1rem;border-radius:13px;border:1px solid var(--line);
+  background:linear-gradient(120deg,var(--mint),var(--blue));color:var(--ink);font-weight:650;
+}
+.game {max-width:780px;margin:auto}
+.hud {position:sticky;top:0;z-index:2;display:flex;gap:.6rem;justify-content:space-between;align-items:center;padding:.65rem 1rem;background:linear-gradient(105deg,var(--soft),var(--blue),var(--mint));color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.hud strong {font-size:clamp(1.3rem,5vw,2rem);font-variant-numeric:tabular-nums;display:inline-block}
+.hud-readouts {display:flex;flex:1;flex-wrap:wrap;min-width:0;gap:.25rem .85rem;align-items:center;justify-content:space-between}
+.hud-readouts > span {white-space:nowrap}
+.hud button {flex:none}
+.progress {height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.progress div {height:100%;background:#7561f1}
+.feedback {
+  display:grid;grid-template-columns:clamp(112px,30vw,180px) minmax(0,1fr);align-items:center;
+  min-height:144px;padding:.35rem .85rem .35rem .35rem;border-radius:16px;
+  background:radial-gradient(ellipse at 15% 50%,var(--shape),transparent 55%),linear-gradient(110deg,var(--soft),var(--blue),var(--card));color:var(--ink);
+}
+.feedback #effects {width:100%;height:132px}
+.feedback #effects span {font-size:clamp(3.8rem,10vw,5.25rem)}
+.feedback #effects .particle {font-size:1.45rem}
+.feedback .line {display:block;font-size:clamp(1.05rem,3.6vw,1.35rem);font-weight:760;line-height:1.22;overflow-wrap:anywhere}
+.feedback .previous {
+  display:inline-block;margin-top:.45rem;font-size:.9rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere;
+}
+.feedback .previous:empty {display:none}
+[data-answer-state="correct"] {--answer-bg:var(--mint);--answer-ink:var(--green);--answer-border:var(--green)}
+[data-answer-state="wrong"] {--answer-bg:var(--rose);--answer-ink:var(--red);--answer-border:var(--red)}
+input[name="answer"][data-answer-state]:not([data-answer-state=""]),
+.equation[data-answer-state],.previous[data-answer-state],#challenge-status[data-answer-state] {
+  background:var(--answer-bg);color:var(--answer-ink);
+}
+input[name="answer"][data-answer-state]:not([data-answer-state=""]) {
+  border-color:var(--answer-border);box-shadow:inset 0 0 0 1px var(--answer-border);
+}
+.equation {border-radius:12px}
+.previous[data-answer-state]:not([data-answer-state=""]),#challenge-status[data-answer-state]:not([data-answer-state=""]) {
+  padding:.45rem .65rem;border-radius:9px;
+}
+.effects {position:relative;width:60px;height:58px;overflow:hidden;isolation:isolate;pointer-events:none}
+.effects span {position:absolute;left:50%;top:50%;font-size:1.55rem;line-height:1;translate:-50% -50%}
+.effects .particle {font-size:1rem;opacity:0}
+.effects.static .particle {display:none}
+.equation {font-size:clamp(1.8rem,8vw,4rem);line-height:1.2;letter-spacing:-.045em;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;padding:.2rem 0;overflow-wrap:anywhere}
+.answer-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;max-width:470px;width:100%;margin:auto}
+.answer-form:has(input:disabled) {display:none}
+.answer-input {font-size:clamp(1.2rem,4vw,1.65rem);text-align:center;font-weight:680}
+.math-feedback {text-align:center;min-height:2rem}
+.math-feedback p {margin:.1rem 0}
+.stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:.6rem}
+.stat {padding:.75rem .9rem;background:var(--bg);border:1px solid var(--line);border-radius:13px}
+.stat strong {display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.25}
+.overflow {overflow:auto}
+table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}
+th,td {padding:.65rem .55rem;text-align:left;border-bottom:1px solid var(--line)}
+th {color:var(--muted);font-weight:700}
+tr.own td {font-weight:800;background:var(--soft)}
+td button {min-height:36px;padding:.32rem .55rem}
+.chart {display:grid;gap:.43rem}
+.chart-line {display:grid;grid-template-columns:minmax(80px,1fr) 2fr minmax(65px,auto);gap:.55rem;align-items:center;font-size:.9rem}
+.track {background:var(--line);border-radius:8px;height:10px;overflow:hidden}
+.track span {height:100%;display:block;background:#7462ec;border-radius:8px}
+.challenge-prompt {font-size:clamp(1.16rem,3vw,1.55rem);font-weight:650;white-space:pre-line}
+.task-input {max-width:470px}
+.task-options button {text-align:left}
+body:has(.finale) .site-header {display:none}
+main:has(.finale) {width:100%;margin:0}
+.finale {
+  position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;
+  min-height:100vh;min-height:100dvh;padding:clamp(1rem,5vw,4rem);text-align:center;
+  --finale-start:var(--blue);--finale-end:var(--mint);
+  background:
+    radial-gradient(circle,var(--shape-strong) 1px,transparent 1.5px) 0 0/24px 24px,
+    linear-gradient(145deg,var(--finale-start),var(--bg) 48%,var(--finale-end));
+}
+.finale[data-tone=glow] {--finale-start:var(--soft);--finale-end:var(--amber)}
+.finale[data-tone=steady] {--finale-start:var(--rose);--finale-end:var(--blue)}
+.finale-content {position:relative;display:grid;justify-items:center;gap:clamp(.65rem,2.3vh,1.25rem);max-width:49rem}
+.finale h1 {font-size:clamp(2.2rem,8vw,5.7rem);text-wrap:balance}
+.finale p {max-width:42ch;color:var(--ink);font-size:clamp(1.1rem,2.65vw,1.65rem);text-wrap:balance}
+.finale-icon {
+  display:grid;place-items:center;width:clamp(7rem,23vmin,12rem);aspect-ratio:1;
+  border:1px solid var(--shape-strong);border-radius:35%;
+  background:linear-gradient(135deg,var(--card),var(--finale-end));box-shadow:var(--shadow);
+  font-size:clamp(3.25rem,12vmin,6.7rem);line-height:1;
+  animation:var(--icon-motion,finale-pop) .95s cubic-bezier(.19,.68,.27,1) both;
+}
+.finale-particle {
+  position:absolute;left:50%;top:50%;width:var(--size);aspect-ratio:1;
+  border:1px solid var(--shape-strong);background:var(--confetti);
+  border-radius:var(--round);pointer-events:none;
+  transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7;
+  animation:var(--particle-motion,finale-burst) 1.35s cubic-bezier(.13,.67,.37,1) var(--delay) both;
+}
+@keyframes finale-pop {
+  0% {transform:scale(.58) rotate(-12deg);opacity:0}
+  62% {transform:scale(1.09) rotate(6deg);opacity:1}
+  100% {transform:scale(1) rotate(0)}
+}
+@keyframes finale-burst {
+  0% {transform:translate(0,0) scale(.2);opacity:0}
+  30% {opacity:.9}
+  100% {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+.finale[data-motion="rain"] {
+  --particle-motion:finale-rain;--icon-motion:finale-icon-rain;
+}
+@keyframes finale-rain {
+  from {transform:translate(var(--dx),-59vh) rotate(0);opacity:0}
+  45% {opacity:.95}
+  to {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+@keyframes finale-icon-rain {
+  from {transform:translateY(-5rem) rotate(-20deg);opacity:0}
+  72% {transform:scale(1.07);opacity:1}
+  to {transform:scale(1);opacity:1}
+}
+.finale[data-motion="wave"] {
+  --particle-motion:finale-wave;--icon-motion:finale-icon-wave;
+}
+@keyframes finale-wave {
+  from {transform:translate(var(--dx),54vh) scale(.45);opacity:0}
+  45% {opacity:.95}
+  to {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+@keyframes finale-icon-wave {
+  from {transform:translateY(4rem) scale(.75);opacity:0}
+  72% {transform:scale(1.07);opacity:1}
+  to {transform:scale(1);opacity:1}
+}
+.finale[data-motion="orbit"] {
+  --particle-motion:finale-orbit;--icon-motion:finale-icon-orbit;
+}
+@keyframes finale-orbit {
+  from {transform:translate(var(--dy),calc(-1 * var(--dx))) scale(.2);opacity:0}
+  45% {opacity:.95}
+  to {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+@keyframes finale-icon-orbit {
+  from {transform:rotateY(-95deg) scale(.85);opacity:0}
+  72% {transform:scale(1.07);opacity:1}
+  to {transform:scale(1);opacity:1}
+}
+.finale[data-motion="slide"] {
+  --particle-motion:finale-slide;--icon-motion:finale-icon-slide;
+}
+@keyframes finale-slide {
+  from {transform:translate(-58vw,calc(var(--dy) + 24vh)) scale(.4);opacity:0}
+  45% {opacity:.95}
+  to {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+@keyframes finale-icon-slide {
+  from {transform:translateX(-7rem) rotate(-28deg);opacity:0}
+  72% {transform:scale(1.07);opacity:1}
+  to {transform:scale(1);opacity:1}
+}
+.finale[data-motion="ripple"] {
+  --particle-motion:finale-ripple;--icon-motion:finale-icon-ripple;
+}
+@keyframes finale-ripple {
+  from {transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}
+  45% {opacity:.95}
+  to {transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.7}
+}
+@keyframes finale-icon-ripple {
+  from {transform:scale(.65);opacity:0}
+  72% {transform:scale(1.07);opacity:1}
+  to {transform:scale(1);opacity:1}
+}
+[hidden] {display:none!important}
+body.reduce *,body.reduce *::before,body.reduce *::after {animation:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:680px) {
+  .layout {grid-template-columns:1fr}
+  .hero-art {min-height:235px}
+  .site-header {padding:10px 16px}
+  main {width:calc(100% - 22px);margin:5px auto 30px}
+  .game {gap:.55rem}
+  .panel {border-radius:16px}
+  .feedback {min-height:124px}
+  .feedback #effects {height:112px}
+}
+@media(max-height:540px) {
+  body:has(.game) .site-header {display:none}
+  body:has(.game) main {margin-top:4px}
+  .game .panel {padding:.6rem}
+  .game .panel.stack {gap:.45rem}
+  .feedback {min-height:102px}
+  .feedback #effects {height:92px}
+  .feedback #effects span {font-size:3.8rem}
+}
+@media print {
+  body > :not(#print-cards) {display:none!important}
+  #print-cards {display:block!important;color:#111;font:13pt sans-serif}
+  .print-page {display:grid;grid-template-columns:1fr 1fr;break-after:page}
+  .print-page:last-child {break-after:auto}
+  .print-card {border:1px dashed #888;padding:9mm;min-height:46mm;overflow-wrap:anywhere}
+  @page {size:A4;margin:13mm}
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wordmark"><span class="brand-icon" aria-hidden="true">×</span> Kopfrechenarena</div><nav class="row" id="nav" aria-label="Navigation"></nav></header>
+<main id="app"></main>
+<div id="print-cards" hidden></div>
+<noscript>Aktiviere JavaScript, um in der Kopfrechenarena zu üben.</noscript>
+<script id="math-engine">
+"use strict";
+const topics = {
+  small:{name:"Kleines 1×1", icon:"×₁", description:"Reihen 1 bis 10"},
+  large:{name:"Grosses 1×1", icon:"×₂", description:"Reihen 11 bis 20"},
+  multiplication:{name:"Multiplikation",icon:"×",description:"Geschickt malrechnen"},
+  division:{name:"Division",icon:":",description:"Teilen ohne Rest"},
+  addition:{name:"Addition",icon:"+",description:"Im Kopf zusammenzählen"},
+  subtraction:{name:"Subtraktion",icon:"−",description:"Im Kopf abziehen"},
+  mix:{name:"Rechenmix",icon:"⋯",description:"Bereiche kombinieren"}
+};
+const levels = {easy:"Leicht",medium:"Mittel",hard:"Knifflig"};
+const operationKeys = Object.keys(topics).filter(key => key !== "mix");
+const fmt = number => String(number).replace(/\B(?=(\d{3})+(?!\d))/g,"’");
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const randomInt = (min,max) => Math.floor(Math.random() * (max-min+1))+min;
+const range = (min,max) => Array.from({length:max-min+1},(_,i)=>min+i);
+const rowsFor = key => key === "small" ? range(1,10) : range(11,20);
+const settingKey = ({topic, level, duration, rows, mix}) => JSON.stringify([topic,level,duration,rows,mix]);
+function emptySetup(topic="") {return {topic,level:"",duration:null,rows:[],mix:[]};}
+function questionText(q, reveal=false) {
+  const operands = {a:q.a, b:q.b, result:q.result};
+  if (!reveal) operands[q.blank] = null;
+  const display = value => value === null ? "□" : fmt(value);
+  return `${display(operands.a)} ${q.op} ${display(operands.b)} = ${display(operands.result)}`;
+}
+function questionId(q) {
+  const symmetric = (q.op === "×" || q.op === "+") && q.blank === "result";
+  return symmetric ? [q.op,Math.min(q.a,q.b),Math.max(q.a,q.b),q.blank].join("|") : [q.op,q.a,q.b,q.blank].join("|");
+}
+function makeQuestion(settings) {
+  const area = settings.topic === "mix" ? pick(settings.mix) : settings.topic;
+  const level = settings.level;
+  let a,b,result,op,blank="result",row=null,tip,way;
+  if (area === "small" || area === "large") {
+    row = pick(settings.rows.length ? settings.rows : rowsFor(area));
+    a = row;
+    b = level === "easy" ? pick([1,2,5,10]) : randomInt(1, area === "large" && level === "hard" ? 20 : 10);
+    op = "×";
+    if (level === "hard" && Math.random() < .45) blank = "b";
+  } else if (area === "multiplication") {
+    op = "×";
+    if (level === "easy") [a,b] = [randomInt(2,9),10*randomInt(2,9)];
+    if (level === "medium") [a,b] = [randomInt(11,69),randomInt(2,9)];
+    if (level === "hard") {
+      a = pick([11,15,19,20,21,25,49,50,75,99,125]);
+      b = randomInt(12,48);
+    }
+  } else if (area === "division") {
+    op = ":";
+    if (level === "easy") b = randomInt(2,10);
+    if (level === "medium") b = randomInt(2,9);
+    if (level === "hard") b = pick([12,14,15,16,20,24,25,40,50]);
+    result = randomInt(2, level === "easy" ? 10 : 50);
+    if (level === "medium") result = pick([randomInt(11,29),randomInt(3,9)*10]);
+    a = b * result;
+  } else {
+    op = area === "addition" ? "+" : "−";
+    const place = level === "hard" ? 1000 : 1;
+    const cap = level === "medium" ? 10000 : 1000;
+    a = randomInt(Math.round(cap*.29),Math.round(cap*.64))*place;
+    if (level === "hard") b = pick([randomInt(12,260)*place,(randomInt(1,3)*100+pick([1,2,8,9,98,99]))*place]);
+    else b = randomInt(Math.round(cap*.06),Math.round(cap*.35));
+    if (op === "+" && level === "hard") b = Math.min(b,1000000-a);
+    if (op === "−" && a <= b) [a,b] = a === b ? [a+place,b] : [b,a];
+  }
+  const f = fmt;
+  if (op === "×") {
+    result = a*b;
+    const base = a >= 10 && (a % 10 !== 0 || b < 10) ? a : b;
+    const factor = base === a ? b : a;
+    const ten = base >= 11 ? Math.round(base/10)*10 : base >= 6 ? 5 : base >= 3 ? 2 : 1;
+    const rest = base-ten;
+    if (blank === "b") {
+      tip = `Welche Zahl ergibt mit ${f(a)} multipliziert ${f(result)}? Denke an die Umkehraufgabe.`;
+      way = `${f(result)} : ${f(a)} = ${f(b)}. Probe: ${f(a)} × ${f(b)} = ${f(result)}.`;
+    } else if (a === 1 || b === 1) {
+      tip = "Beim Multiplizieren mit 1 bleibt der andere Faktor gleich.";
+      way = `${f(a)} × ${f(b)} = ${f(result)}.`;
+    } else if (rest === 0) {
+      tip = ten >= 10 ? `Rechne zuerst ${f(ten/10)} × ${f(factor)} und nimm das Ergebnis mal 10.` : "Nutze die passende Einmaleinsreihe.";
+      way = ten >= 10 ? `${f(ten/10)} × ${f(factor)} = ${f(ten/10*factor)}. Das mal 10 ergibt ${f(result)}.` : `${f(a)} × ${f(b)} = ${f(result)}.`;
+    } else {
+      tip = a === 25 && b%4 === 0 ? "Viermal 25 ergibt 100. Bilde Vierergruppen." : `Rechne zuerst ${f(ten)} × ${f(factor)} und ${rest<0?"ziehe den Unterschied ab":"rechne den Rest dazu"}.`;
+      way = `${f(ten)} × ${f(factor)} = ${f(ten*factor)}. Dann ${rest<0?"−":"+"} ${f(Math.abs(rest)*factor)} = ${f(result)}.`;
+    }
+  } else if (op === ":") {
+    tip = `Drehe die Rechnung um. Welche Zahl mal ${f(b)} ergibt ${f(a)}?`;
+    way = `${f(b)} × ${f(result)} = ${f(a)}. Also ${f(a)} : ${f(b)} = ${f(result)}.`;
+  } else {
+    result = op === "+" ? a+b : a-b;
+    const place = level === "hard" ? 100000 : level === "medium" ? 1000 : 100;
+    let near = Math.round(b/place)*place || place/10;
+    if (op === "−" && near > a) near = Math.max(place/10,Math.floor(b/place)*place);
+    const midway = op === "+" ? a+near : a-near;
+    const diff = result-midway;
+    tip = `Rechne mit ${f(near)} statt ${f(b)} und gleiche danach den Unterschied aus.`;
+    way = `${f(a)} ${op} ${f(near)} = ${f(midway)}.` + (diff ? ` Dann ${diff<0?"−":"+"} ${f(Math.abs(diff))} = ${f(result)}.` : "");
+  }
+  const q = {area,row,a,b,result,op,blank,tip,way};
+  q.answer = q[blank]; q.text = questionText(q); q.id = questionId(q);
+  return q;
+}
+function nextQuestion(settings, used) {
+  const recent = new Set(used.slice(-6).map(q=>q.id));
+  let q;
+  for(let attempt=0;attempt<60;attempt++) {
+    q=makeQuestion(settings);
+    if (!recent.has(q.id)) return q;
+    if (attempt>30 && used.at(-1)?.id !== q.id) return q;
+  }
+  return q;
+}
+function roundStats(items, duration) {
+  const first = items.filter(item=>item.attempts[0] === true).length;
+  const solved = items.filter(item=>item.attempts.includes(true)).length;
+  const mistakes = items.reduce((sum,item)=>sum + item.attempts.filter(value=>!value).length,0);
+  let best=0, streak=0;
+  for (const item of items) {streak=item.attempts[0]?streak+1:0;best=Math.max(best,streak);}
+  const base=solved*100-mistakes*50;
+  const bonus=first===items.length && (duration===0?items.length===10:items.length>=10) ? Math.round(base*.1) : 0;
+  return {first,solved,best,base,bonus,points:base+bonus,total:items.length};
+}
+function roundDurationLabel(seconds) {
+  if(!seconds) return "Ohne Zeitdruck";
+  return seconds===180?"3 Minuten":`${seconds} Sekunden`;
+}
+function roundDurations(level) {
+  return level==="hard"?[0,120,180]:[0,30,60,120];
+}
+function formatSettings(s) {
+  const selection = s.rows.length ? (s.rows.length===10?"alle Reihen":`Reihen ${s.rows.join(", ")}`) :
+    s.mix.length ? s.mix.map(key=>topics[key].name).join(", ") : "";
+  return [topics[s.topic].name,levels[s.level],selection,roundDurationLabel(s.duration)].filter(Boolean).join(" · ");
+}
+</script>
+<script id="challenge-pool">
+"use strict";
+const builtin = [];
+function addTask(type,title,prompt,answer,hint,way,options=[],exact=false) {
+  builtin.push({id:`k${String(builtin.length+1).padStart(2,"0")}`,type,title,prompt,answers:[String(answer)],hint,way,options,exact});
+}
+[
+  ["4.26 + 12.09 − 0.8","1555","15.55","16.35 − 0.8 = 15.55"],
+  ["3.8 × 0.25","095","0.95","Ein Viertel von 3.8 ergibt 0.95"],
+  ["24.85 − 7.6 + 0.05","173","17.3","17.25 + 0.05 = 17.3"],
+  ["1.08 × 50","540","54.0","1.08 × 100 : 2 = 54. Schreibe 54.0"]
+].forEach(([term,digits,value,way])=>addTask("Dezimalzahlen","Dezimalpunkt",
+  `${term} = ${digits}\nSetze im vorgegebenen Resultat den Dezimalpunkt.`,value,
+  "Schätze zuerst die Grösse des Resultats. Bei dieser Aufgabe gehört ein Dezimalpunkt oder ein Dezimalkomma in die Eingabe.",way,[],true));
+[
+  ["398 × 51","24’110 − 2’890","<","Links etwa 20’000, rechts etwas mehr als 21’000. Genau sind es 20’298 und 21’220."],
+  ["609 × 38","534 × 40",">","609 × 38 ist etwas mehr als 600 × 38 = 22’800. Rechts sind es 21’360."],
+  ["7’620 : 19","24.8 × 17","<","Links etwas mehr als 400, rechts nahe 425. Genau 401 Rest 1 und 421.6."],
+  ["1’798 + 3’397","8’120 − 3’091",">","Links rund 5’200, rechts rund 5’000. Genau 5’195 und 5’029."]
+].forEach(([l,r,value,way])=>addTask("Überschlag","Grösser oder kleiner?",
+ `Setze < oder >.\n${l} □ ${r}`,value,"Runde auf Zahlen, mit denen du im Kopf rechnen kannst.",way,["<",">"]));
+[
+  ["Noa hat 48 Karten. Mila hat halb so viele wie Noa und danach 6 geschenkt bekommen.",
+    ["(48 + 6) : 2","48 : 2 + 6","48 : (2 + 6)"],1,"Erst halbieren, dann die 6 Geschenke dazuzählen."],
+  ["Drei Gruppen mit je 24 Kindern teilen sich gleichmässig auf vier Posten auf.",
+    ["3 × (24 − 4)","24 × 4 : 3","(3 × 24) : 4"],2,"Zuerst die Gesamtzahl 72 berechnen und durch 4 teilen."],
+  ["Ein Verein hat 84 Bälle. Ein Drittel gehört den Junioren. Davon werden 7 ersetzt. Wie viele alte Juniorenbälle bleiben?",
+    ["84 : 3 − 7","(84 − 7) : 3","84 − 3 × 7"],0,"Das Drittel von 84 sind 28 Bälle, davon bleiben 21 alte."],
+  ["Ein Eintritt kostet CHF 12. Vier Kinder erhalten zusammen CHF 8 Rabatt. Zwei Familien teilen den Gesamtpreis gleichmässig.",
+    ["4 × (12 − 8) : 2","(4 × 12 − 8) : 2","4 × 12 − 8 : 2"],1,"Berechne den rabattierten Gesamtpreis 40 und halbiere ihn."]
+].forEach(([prompt,options,index,way])=>addTask("Terme","Passender Term",`${prompt}\nWelcher Term passt?`,
+ options[index],"Überlege, welche Rechnung du als Erstes ausführen würdest.",way,options));
+[
+  [18,4,6,3],[32,7,4,5],[48,9,3,2],[64,16,8,7]
+].forEach(([x,p,d,s])=>{
+ const end=(x+p)/d*s;
+ addTask("Rechenmaschine","Rückwärts durch die Maschine",`Eingabe → + ${p} → : ${d} → × ${s} → ${end}\nWelche Zahl wurde eingegeben?`,x,
+  "Beginne bei der Ausgabe. Kehre jeden Schritt in umgekehrter Reihenfolge um.",
+  `${end} : ${s} = ${(x+p)/d}. Dann × ${d} = ${x+p}. Ziehe ${p} ab. Ergebnis: ${x}.`);
+});
+[
+  [6,8,71,110,96,24],[9,5,119,149,135,45],[12,15,160,200,180,60],[14,6,120,160,126,42]
+].forEach(([a,b,lo,hi,answer,common])=>addTask("Teilbarkeit","Zahlenrätsel",
+ `Meine Zahl ist grösser als ${lo} und kleiner als ${hi}. Sie ist durch ${a} und ${b} teilbar. Wie heisst sie?`,answer,
+ "Suche das kleinste gemeinsame Vielfache und zähle in diesen Schritten weiter.",
+ `Gemeinsame Vielfache steigen in ${common}er-Schritten. Zwischen ${lo} und ${hi} liegt genau ${answer}.`));
+[
+  [[17,22,29],23,24],[[18,27,31],26,28],[[112,118,126],120,124],[[63,91,82],80,84]
+].forEach(([values,avg,answer])=>{
+ const sum=values.reduce((a,b)=>a+b,0);
+ addTask("Durchschnitt","Welche Zahl fehlt?",`Die vier Zahlen ${values.join(", ")} und eine unbekannte Zahl haben den Durchschnitt ${avg}. Wie heisst die vierte Zahl?`,answer,
+ "Berechne zuerst die Summe aller vier Zahlen.",
+ `Alle vier ergeben zusammen ${avg} × 4 = ${avg*4}. Die drei bekannten ergeben ${sum}. Es fehlen ${answer}.`);
+});
+[
+  [18,5,18,9,7],[24,4,24,8,11],[35,6,30,12,9],[48,5,48,16,13]
+].forEach(([x,m,s,d,y])=>{
+ const first=x*m, second=first-s, third=second/d;
+ addTask("Kettenrechnung","Rechenkette",`${x} → × ${m} → − ${s} → : ${d} → × ${y}\nWie lautet das letzte Ergebnis?`,third*y,
+ "Führe jeden Schritt von links nach rechts auf das letzte Ergebnis aus.",
+ `${x} × ${m} = ${first}. Dann ${first} − ${s} = ${second}, ${second} : ${d} = ${third} und ${third} × ${y} = ${third*y}.`);
+});
+[
+  [5,8,144],[7,12,216],[11,15,225],[9,16,272]
+].forEach(([n,d,v])=>addTask("Brüche","Bruchteil bestimmen",`Wie viel sind ${n}/${d} von ${v}?`,v/d*n,
+ "Teile zuerst durch den Nenner. Multipliziere dann mit dem Zähler.",
+ `${v} : ${d} = ${v/d}. ${v/d} × ${n} = ${v/d*n}.`));
+[
+  [24,36,27,18,12],[35,49,63,45,7],[48,64,84,63,16],[54,81,108,72,27]
+].forEach(([n,d,newD,newN,reduce])=>addTask("Brüche","Gleichwertige Brüche",
+ `${n}/${d} = □/${newD}\nWelche Zahl gehört in das Kästchen?`,newN,
+ "Kürze den ersten Bruch vollständig. Erweitere dann auf den gewünschten Nenner.",
+ `${n}/${d} gekürzt mit ${reduce} ergibt ${n/reduce}/${d/reduce}. Erweitert auf den Nenner ${newD} ergibt das ${newN}/${newD}.`));
+[
+ ["2 3/4 + 1 5/8","4 3/8","3/4 sind 6/8. 6/8 + 5/8 = 1 3/8. Zusammen mit 3 ergibt das 4 3/8."],
+ ["5 1/6 − 2 3/4","2 5/12","5 1/6 = 4 14/12 und 2 3/4 = 2 9/12. Die Differenz ist 2 5/12."],
+ ["3 7/10 − 1 3/5","2 1/10","3/5 sind 6/10. 3 − 1 = 2 und 7/10 − 6/10 = 1/10."],
+ ["1 5/9 + 2 7/12","4 5/36","5/9 = 20/36 und 7/12 = 21/36. Das ergibt zusammen 1 5/36 und mit 3 Ganzen 4 5/36."]
+].forEach(([term,answer,way])=>addTask("Brüche","Gemischte Zahlen",
+ `Berechne ${term}.\nGib eine gemischte Zahl oder einen gleichwertigen Bruch ein.`,answer,
+ "Bringe die Bruchteile auf einen gemeinsamen Nenner.",way));
+[
+ ["Ein Billett für Erwachsene kostet CHF 18.50, eines für Kinder CHF 9.75. Was kosten zwei Erwachsenenbillette und drei Kinderbillette zusammen in Franken?","66.25","2 × 18.50 = 37. 3 × 9.75 = 29.25. Zusammen sind es CHF 66.25."],
+ ["Ein Karton wiegt leer 480 g. Darin liegen sechs Pakete zu je 0.42 kg. Wie viel wiegt alles zusammen in Kilogramm?",3,"6 × 0.42 kg = 2.52 kg. 480 g sind 0.48 kg. Die Summe ist genau 3 kg."],
+ ["Ein Seil ist 7.8 m lang. Es werden neun Stücke zu je 65 cm abgeschnitten. Wie viele Zentimeter bleiben übrig?",195,"7.8 m sind 780 cm. 9 × 65 cm = 585 cm. 780 − 585 = 195."],
+ ["Eine Flasche enthält 1.75 l Sirup. Du füllst davon zwölf Becher mit je 125 ml. Wie viele Milliliter bleiben übrig?",250,"1.75 l sind 1’750 ml. 12 × 125 ml = 1’500 ml. Differenz: 250 ml."]
+].forEach(([prompt,answer,way])=>addTask("Masseinheiten","Einheiten im Alltag",prompt,answer,
+ "Rechne alles zuerst in dieselbe Einheit um.",way));
+[
+ ["Um 08:48 startet eine Reise. Die erste Fahrt dauert 47 min, der Umstieg 18 min und die zweite Fahrt 1 h 26 min. Wann kommst du an? (hh:mm)","11:19","08:48 + 47 min = 09:35. Weiter um 09:53. Plus 1 h 26 min ergibt 11:19."],
+ ["Eine Uhr zeigt 14:36. Um wie viele Grad dreht sich der Minutenzeiger bis 15:04?",168,"In 28 Minuten dreht sich der Zeiger um 28 × 6° = 168°."],
+ ["Ein Film dauert 1 h 38 min und endet um 16:17. Vor dem Film gab es 12 min Werbung. Wann begann die Werbung? (hh:mm)","14:27","Film und Werbung dauern zusammen 1 h 50 min. 16:17 − 1 h 50 min = 14:27."],
+ ["Zwei Glocken läuten um 09:00 gemeinsam. Die eine läutet alle 18 min, die andere alle 24 min. Wann läuten sie wieder gemeinsam? (hh:mm)","10:12","18 und 24 haben das kleinste gemeinsame Vielfache 72. Nach 72 min ist es 10:12."]
+].forEach(([prompt,answer,way])=>addTask("Zeit","Mit Uhrzeiten rechnen",prompt,answer,
+ "Denke in Minuten. Beim Minutenzeiger entspricht eine volle Drehung 60 Minuten beziehungsweise 360°.",way));
+[
+ [6,30,216],[5,20,180],[4,16,150],[6,18,200]
+].forEach(([slow,fast,minutes])=>{
+ const ratio=fast/slow, slowTime=minutes/(ratio+1)*ratio;
+ addTask("Geschwindigkeit","Hin und zurück",
+ `Ein Kleinbus fährt mit durchschnittlich ${fast} km/h zum Ausgangspunkt. Zu Fuss geht es mit ${slow} km/h auf derselben Strecke zurück. Insgesamt dauert es ${minutes} min. Wie viele Meter lang ist die Strecke zu Fuss?`,
+ slowTime*slow*1000/60,"Die beiden Wege sind gleich lang. Vergleiche, wie viel länger der Fussweg dauert.",
+ `Die Wanderung dauert ${ratio}-mal so lange wie die Busfahrt. Auf die Wanderung entfallen ${slowTime} min. Bei ${slow} km/h sind das ${slowTime*slow*1000/60} m.`);
+});
+[
+  [12,15,20],[18,16,24],[8,21,14],[16,30,24]
+].forEach(([start,days,target])=>addTask("Proportionalität","Vorrat teilen",
+ `Ein Futtervorrat reicht für ${start} Tiere genau ${days} Tage. Jetzt werden ${target} Tiere gefüttert, jedes mit derselben Tagesration. Wie viele Tage reicht der Vorrat?`,
+ start*days/target,"Überlege, wie viele einzelne Tagesrationen vorhanden sind.",
+ `${start} × ${days} = ${start*days} Tagesrationen. Bei ${target} Rationen pro Tag reichen sie für ${start*days/target} Tage.`));
+[
+  [4,600,7],[3,450,11],[6,900,13],[2,250,9]
+].forEach(([cm,m,goal])=>addTask("Massstab","Auf der Karte",
+ `Auf einer Karte entsprechen ${cm} cm einer Strecke von ${m} m. Wie viele Meter sind es in Wirklichkeit bei ${goal} cm auf dieser Karte?`,
+ goal*m/cm,"Berechne die Strecke für einen Zentimeter auf der Karte.",
+ `${m} : ${cm} = ${m/cm} m pro Zentimeter. ${goal} × ${m/cm} = ${goal*m/cm} m.`));
+[
+ ["Rechne geschickt: 25 × 1.6 × 40 × 0.5",800,"25 × 40 = 1’000 und 1.6 × 0.5 = 0.8. Zusammen 800."],
+ ["Ergänze □: 80 − (54 : □ + 5) × 2 = 58.",9,"80 − 58 = 22. Die Klammer ergibt 11. Also 54 : □ = 6 und □ = 9."],
+ ["Ergänze □: (□ − 12) : 8 + 17 = 30.",116,"30 − 17 = 13. Dann 13 × 8 = 104 und 104 + 12 = 116."],
+ ["Wie viel ist das Fünffache von drei Achteln von zwei Dritteln von 216?",270,"Zwei Drittel sind 144. Drei Achtel davon sind 54. 54 × 5 = 270."]
+].forEach(([prompt,answer,way])=>addTask("Rechenregeln","Geschickt rechnen",prompt,answer,
+ "Suche einfache Teilrechnungen. Bei einer Lücke hilft es, die Schritte rückwärts zu denken.",
+ way));
+
+function numericValue(input) {
+  const v=String(input).trim().replace(/[’'\u202f\u00a0]/g,"").replace(/,/g,".").replace(/−/g,"-");
+  const fraction=v.match(/^(?:(-?\d+)\s+)?(-?\d+)\s*\/\s*(\d+)$/);
+  if(fraction && Number(fraction[3])>0) {
+    const whole=Number(fraction[1]||0), part=Number(fraction[2])/Number(fraction[3]);
+    return whole<0?whole-part:whole+part;
+  }
+  const plain=v.replace(/\s/g,"");
+  return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(plain)?Number(plain):NaN;
+}
+function matchAnswer(task,input) {
+  const canonical = value => String(value).trim().toLocaleLowerCase("de-CH").replace(/,/g,".").replace(/[’'\s]/g,"");
+  return task.answers.some(answer=> {
+    if (task.exact || task.options.length) return canonical(input)===canonical(answer);
+    const a=numericValue(input), b=numericValue(answer);
+    if (Number.isFinite(a) || Number.isFinite(b)) return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b)<1e-9;
+    return canonical(input).replace(/^0(?=\d:)/,"")===canonical(answer).replace(/^0(?=\d:)/,"");
+  });
+}
+const riddles = {
+ small:["Finde zwei verschiedene Aufgaben des kleinen Einmaleins mit dem Ergebnis 36.","Zum Beispiel 4 × 9 und 6 × 6."],
+ large:["Finde zwei verschiedene Malaufgaben mit zwei Faktoren von 11 bis 20 und dem Ergebnis 240.","12 × 20 und 15 × 16."],
+ multiplication:["Warum haben 25 × 16, 50 × 8 und 100 × 4 dasselbe Ergebnis?","Verdoppelst du einen Faktor und halbierst du den anderen, bleibt das Produkt gleich. Hier ist es 400."],
+ division:["Finde drei verschiedene Divisionen ohne Rest mit dem Ergebnis 24.","Zum Beispiel 72 : 3, 120 : 5 und 288 : 12."],
+ addition:["Wie kannst du 398’000 + 25’000 ohne schriftliche Rechnung lösen?","Rechne 400’000 + 25’000 = 425’000 und ziehe die zuvor ergänzten 2’000 ab. Das ergibt 423’000."],
+ subtraction:["Wie rechnest du 503’000 − 198’000 geschickt im Kopf?","Ziehe zuerst 200’000 ab und zähle 2’000 wieder dazu. Das ergibt 305’000."],
+ mix:["Bilde mit 3, 4, 5 und 6 und den Zeichen +, − oder × eine Rechnung mit dem Ergebnis 27. Nutze jede Zahl einmal.","(6 − 3) × (5 + 4) = 3 × 9 = 27."]
+};
+</script>
+<script>
+"use strict";
+const app=document.querySelector("#app"),nav=document.querySelector("#nav");
+const byId=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const storage = {
+  get(key) {try{return sessionStorage.getItem("arena-"+key);}catch{return null;}},
+  set(key,value) {try{sessionStorage.setItem("arena-"+key,value);}catch{}},
+  delete(key) {try{sessionStorage.removeItem("arena-"+key);}catch{}}
+};
+const classFromLink=new URLSearchParams(location.hash.slice(1)).get("klasse");
+if(classFromLink) {
+  storage.set("class",classFromLink);
+  try{history.replaceState(null,"",location.pathname+location.search);}catch{}
+}
+const classKey=()=>classFromLink || storage.get("class") || "";
+const localHost=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+const apiBase=document.querySelector('meta[name="arena-api"]').content.trim().replace(/\/$/,"");
+const connected=Boolean(apiBase || localHost || location.protocol==="https:" && !location.hostname.endsWith(".github.io"));
+let user=null, page="login", setupNeeded=false, serviceError="", banner="";
+let settings=emptySetup(), rankState=null, game=null, last=null, assignment=null;
+let pupilData={rounds:[],progress:[],assignments:[],custom:[]}, classData=null;
+let selected=new Set(), period="week", detailId=null, detailMode="", assignSettings=emptySetup();
+let currentTask=null, challengeStatus="", challengeHint=false, challengeWay=false;
+let testRounds=[],testProgress=[];
+let reduced=storage.get("reduced")==="1";
+document.body.classList.toggle("reduce",reduced);
+
+function button(label,action,value="",classes="",extra="") {
+  return `<button type="button" class="${classes}" data-action="${action}" data-value="${esc(value)}" ${extra}>${label}</button>`;
+}
+function pill(label) {return `<span class="pill">${esc(label)}</span>`;}
+function stat(value,label) {return `<div class="stat"><strong>${esc(value)}</strong><small>${esc(label)}</small></div>`;}
+function notice(text,style="notice") {return text?`<p class="${style}">${esc(text)}</p>`:"";}
+function pct(value,total) {return total?Math.round(value/total*100):0;}
+function durationLabel(seconds) {
+  const value=Math.round(seconds);
+  return value>=60?`${Math.floor(value/60)} min ${value%60} s`:`${value} s`;
+}
+function dateLabel(value) {
+  return value?new Intl.DateTimeFormat("de-CH",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Zurich"}).format(value):"—";
+}
+function randomCode() {
+  return String(Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/2**32*10000)).padStart(4,"0");
+}
+function uid() {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,"0")).join("");
+}
+function teacher() {return user?.role==="teacher" || user?.role==="demoTeacher";}
+function practice() {return ["test","demo","demoTest"].includes(user?.role);}
+function enough(s) {
+  return Boolean(s.topic && s.level && s.duration!==null &&
+    (!["small","large"].includes(s.topic)||s.rows.length) && (s.topic!=="mix"||s.mix.length>=2));
+}
+
+async function api(path,body) {
+  const headers={};
+  if(body!==undefined) headers["Content-Type"]="application/json";
+  if(user?.token) headers.Authorization="Bearer "+user.token;
+  let response;
+  try {
+    response=await fetch(apiBase+"/api/"+path,{method:body===undefined?"GET":"POST",headers,
+      body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(10000)});
+  } catch {throw new Error("Die Datenverbindung ist gerade nicht verfügbar.");}
+  const data=await response.json().catch(()=>null);
+  if(!data || !response.ok) throw new Error(data?.error||"Die Datenverbindung ist gerade nicht verfügbar.");
+  return data;
+}
+function storeUser(value) {user=value;storage.set("user",JSON.stringify(value));}
+function formError(form,error) {
+  const node=form.querySelector("[role=alert]");
+  if(node) {node.textContent=error.message;node.hidden=false;}
+  else showMessage(error.message);
+}
+function showMessage(text) {
+  banner=text;
+  const node=byId("banner");
+  if(node) {node.textContent=text;node.hidden=!text;}
+}
+function switchTo(next) {
+  page=next;banner="";render();
+  window.scrollTo(0,0);
+}
+async function loadPupil() {
+  pupilData=practice()?{rounds:testRounds,progress:testProgress,assignments:[],custom:classData?.custom||[]}:
+    await api("pupil");
+}
+async function loadTeacher() {if(user.role==="teacher") classData=await api("teacher");}
+function render() {
+  nav.innerHTML= !user||page==="game"||page==="finale"? "":
+    teacher()?button("Testprofil öffnen","test-profile","","quiet")+button("Abmelden","logout","","quiet"):
+    button("Üben","home","","quiet")+button("Mein Fortschritt","progress","","quiet")+
+    button(user.role.endsWith("Test")||user.role==="test"?"Zurück zum Dashboard":"Abmelden","logout","","quiet");
+  const view={login:loginPage,teacherLogin:teacherLoginPage,home:homePage,game:gamePage,finale:finalePage,result:resultPage,
+    progress:progressPage,challenge:challengePage,riddle:riddlePage,dashboard:dashboardPage}[page];
+  app.innerHTML=`<p id="banner" role="status" class="notice" ${banner?"":"hidden"}>${esc(banner)}</p>`+view();
+  if(page==="home" && enough(settings)) refreshRanks();
+}
+function loginPage() {
+  const live=connected && !serviceError;
+  return `<div class="layout"><section class="hero hero-art">
+    <p class="eyebrow">Mathematik · 6. Klasse</p>
+    <h1>Kopf an.<br>Runde starten.</h1>
+    <p>Übe deine Reihen, sammle Punkte und knacke deinen eigenen Rekord.</p>
+    <div class="equation-preview" aria-hidden="true">7 × 8 = 56</div>
+    </section><section class="panel stack"><h2>${live?"Anmelden":"Vorschau ausprobieren"}</h2>
+    ${serviceError?notice(serviceError,"warning notice"):""}
+    ${live?`<form class="stack" data-form="pupil-login">
+      <label>Vorname<input name="name" required maxlength="50" autocomplete="username"></label>
+      <label>Zahlencode<input type="password" name="pin" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="current-password"></label>
+      <button class="primary" type="submit">Los geht’s</button><p role="alert" class="error-box" hidden></p></form>
+      ${!classKey()?'<small>Öffne zur Anmeldung den Link auf deiner Loginkarte.</small>':""}
+      ${button("Lehrperson","teacher-login","","quiet")}`:
+      `<p>Teste die Spielrunden und das Dashboard mit Beispieldaten.</p>
+      ${button("Spiel ausprobieren","demo","","primary")}${button("Dashboard anschauen","demo-teacher")}`}
+    </section></div>`;
+}
+function teacherLoginPage() {
+  return `<section class="panel stack" style="max-width:550px;margin:auto">
+    ${button("Zur Anmeldung","login","","quiet")}
+    <h1>${setupNeeded?"Konto einrichten":"Lehrperson"}</h1>
+    <p>Dieses Passwort gehört zum Lehrpersonenbereich. Die Klasse meldet sich mit Vorname und Zahlencode an.</p>
+    <form class="stack" data-form="${setupNeeded?"setup":"teacher-login"}">
+    ${setupNeeded?'<label>Einrichtungsschlüssel<input name="setup" required type="password" autocomplete="off"></label>':""}
+    <label>${setupNeeded?"Neues Passwort (mindestens 12 Zeichen)":"Passwort"}<input name="password" required type="password" maxlength="180" ${setupNeeded?'minlength="12" autocomplete="new-password"':'autocomplete="current-password"'}></label>
+    <button class="primary" type="submit">${setupNeeded?"Konto einrichten":"Anmelden"}</button><p role="alert" class="error-box" hidden></p></form></section>`;
+}
+function chips(label,values,current,key,prefix) {
+  return `<fieldset class="fieldset"><legend>${label}</legend><div class="row">${values.map(([value,label])=>
+    button(esc(label),prefix+"pick-"+key,value,"chip",`aria-pressed="${current.includes(value)}"`)).join("")}</div></fieldset>`;
+}
+function controls(s,prefix="") {
+  const first=chips("Stufe",Object.entries(levels),[s.level],"level",prefix);
+  const table=["small","large"].includes(s.topic);
+  const rows=table?chips("Welche Reihen möchtest du üben?",[...rowsFor(s.topic).map(n=>[n,n+"er"]),[-1,"Alle Reihen gemischt"]],
+    s.rows.length===10?[...s.rows,-1]:s.rows,"row",prefix):"";
+  const mix=s.topic==="mix"?chips("Wähle mindestens zwei Rechenbereiche",operationKeys.map(k=>[k,topics[k].name]),s.mix,"mix",prefix):"";
+  const durations=roundDurations(s.level);
+  const time=chips("Spielmodus",durations.map(seconds=>[seconds,roundDurationLabel(seconds)]),[s.duration],"duration",prefix);
+  const existing=s.duration!==null&&!durations.includes(s.duration)
+    ? `<small>Bisheriger Auftrag · ${roundDurationLabel(s.duration)}</small>`:"";
+  return first+rows+mix+time+existing;
+}
+function choiceChange(s,key,value) {
+  const result={...s};
+  if(key==="row") {
+    const row=Number(value);
+    result.rows=row===-1?(s.rows.length===10?[]:rowsFor(s.topic)):
+      (s.rows.includes(row)?s.rows.filter(v=>v!==row):[...s.rows,row].sort((a,b)=>a-b));
+  } else if(key==="mix") {
+    result.mix=operationKeys.filter(k=>k===value?!s.mix.includes(k):s.mix.includes(k));
+  } else if(key==="duration") {
+    const duration=Number(value);
+    if(roundDurations(s.level).includes(duration)) result.duration=duration;
+  } else if(key==="level") {
+    result.level=value;
+    if(!roundDurations(value).includes(s.duration)) result.duration=null;
+  }
+  return result;
+}
+function pendingAssignments() {return pupilData.assignments.filter(item=>!item.finished);}
+function homePage() {
+  const pending=pendingAssignments();
+  return `<div class="stack">
+  <section class="hero"><p class="eyebrow">${practice()?"Testprofil":esc(user.name)}</p>
+    <h1>Was möchtest du üben?</h1>
+    ${pending.length?`<p>Herr Mark hat dir ${pending.length===1?"eine Übung":pending.length+" Übungen"} zugewiesen.</p>
+      <div class="row">${button("Aufträge ansehen","progress","","primary")}</div>`:""}
+  </section>
+  <div class="spread">${Object.entries(topics).map(([key,topic])=>button(
+    `<span class="tile-icon" aria-hidden="true">${topic.icon}</span>${topic.name}<small>${topic.description}</small>`,
+    "topic",key,"tile chip",`aria-pressed="${settings.topic===key}"`)).join("")}
+    ${button('<span class="tile-icon" aria-hidden="true">✦</span> Fixierendes Kopfrechnen<small>Freiwillige Zusatzaufgaben</small>',"challenge","","tile")}</div>
+  ${settings.topic?`<div class="layout" id="selection"><section class="panel stack"><h2>${topics[settings.topic].name}</h2>
+    ${controls(settings)}
+    ${button("Runde starten","start","","primary",enough(settings)?"":"disabled")}
+    </section><section class="panel stack"><h2>Bestleistungen</h2><div id="selection-rank">${enough(settings)?"Rangliste wird geladen …":"Wähle Stufe und Spielmodus, um die passende Rangliste zu sehen."}</div></section></div>`:""}
+  </div>`;
+}
+function rankHTML(rank,message="Für diese Auswahl gibt es noch keine Bestleistungen.") {
+  if(!rank?.count) return `<small>${esc(message)}</small>`;
+  return `<div class="stack">${rank.place?`<p><strong>Dein Platz ${rank.place} von ${rank.count}</strong></p>`:""}
+    <div class="overflow"><table><thead><tr><th>Platz</th><th>Vorname</th><th>Punkte</th></tr></thead><tbody>
+    ${rank.entries.map(entry=>`<tr class="${entry.own?"own":""}"><td>${entry.place}</td><td>${esc(entry.name)}${entry.own?" (du)":""}</td><td>${fmt(entry.points)}</td></tr>`).join("")}
+    </tbody></table></div>${rank.fastest?`<small>Schnellste Runde ab 500 Punkten: ${esc(rank.fastest.name)} · ${durationLabel(rank.fastest.elapsed)}</small>`:""}</div>`;
+}
+async function refreshRanks() {
+  const node=byId("selection-rank"),key=settingKey(settings);
+  if(!node) return;
+  if(practice()) {node.innerHTML=rankHTML(null,"Die Rangliste gehört zum Klassenbetrieb. Testläufe bleiben im Testprofil.");return;}
+  try {
+    const data=await api("rank",{settings});
+    if(page==="home" && node.isConnected && settingKey(settings)===key) {
+      rankState={key,data};
+      byId("selection-rank").innerHTML=rankHTML(data);
+    }
+  } catch(error) {if(node.isConnected) node.textContent=error.message;}
+}
+
+const praise = [
+ "Stabil!","Zack. Sitzt.","Volltreffer!","Sauber gerechnet!","Du kochst! 🔥","Locker gelöst.","Genau so!",
+ "Gönn dir das Häkchen!","Einfach clean.","Die Zahl sitzt!","Der Taschenrechner packt ein.",
+ "Die Zahlen hatten keine Chance.","Mathematischer Mic Drop.","Dein Hirn ist im Sportmodus.",
+ "Die Lösung kam mit Expressversand.","Aura +100.","Herr Mark nickt anerkennend.","Herr Mark so: 👀",
+ "Herr Mark muss kurz applaudieren.","Herr Mark sucht den Applausknopf.","Herr Mark hebt beide Augenbrauen.",
+ "Rechnung erledigt. Ab zur nächsten.","Schöner Treffer.","Herr Mark macht die La-Ola im Sitzen.",
+ "Tor in der Nachspielzeit!","Punktlandung.","Die Zahlen fliegen dir zu.","Der Treffer geht aufs Haus.",
+ "Direkt ins Ziel.","Herr Mark wollte gerade einen Tipp geben. Zu spät.","Der Punkt landet sauber im Netz.",
+ "Der Kopfrechner läuft warm.","Die Rechnung hatte kaum Zeit, Hallo zu sagen.","Zahl gefunden. Level gehalten.",
+ "Touchdown im Zahlenraum.","Die Lösung hat dich gefunden.","Herr Mark schaut auf die Anzeigetafel.",
+ "Schön um die Ecke gedacht!","Die Rechnung ist abgehakt.","Das ging schneller als der Pausengong.",
+ "Bämm! Nächste Rechnung bitte.","Die Lösung saust durchs Ziel.","Sauber wie frisch gewischt.",
+ "Jemand hat den Rechenturbo gefunden.","Der Ball sitzt im Winkel.","Mit Ansage gelöst.",
+ "Herr Mark blättert schon zur nächsten Rechnung.","Knack. Da war die Lösung.","Ein Treffer wie aus dem Lehrbuch.",
+ "Die Zahl liegt im Körbli.","Herr Mark ruft in die Zentrale: ‹Treffer!›","Dein Hirn kennt die Abkürzung.",
+ "Die Rechnung hat sich ergeben.","Bis nach Brambrüesch hat man den Treffer gehört.","Der Buzzer ist schneller als Herr Mark.",
+ "Das Ergebnis steht wie eine Eins.","Glatt gelöst.","Mehr Schwung als eine Gondel auf dem Mittenberg.",
+ "Herr Mark hält sein imaginäres Zehner-Schild hoch.","Nächste Zahl, bitte vortreten.",
+ "Rechnung zugestellt. Unterschrift bitte.","Die nächste Zahl steht schon Schlange.","Herr Mark macht heimlich den Torjubel.",
+ "Die Rechnung hat dir kurz Platz gemacht.","Das Resultat ist pünktlich wie die RhB.","Fertig, bevor der Bleistift aus dem Etui kam.",
+ "Wer hat hier den Schnellzug bestellt?","Treffer. Die Schultafel bebt ein bisschen.","Du hast den Dreh raus.",
+ "Herr Mark würde gern zurückspulen.","Im Kopf gelöst und sauber abgeliefert.","Die Zahl ist im Ziel.",
+ "Vorne losgerechnet, hinten richtig angekommen.","So läuft das hier am Nikolai.","Der Taschenrechner ist in der Znünipause.",
+ "Kurz überlegt. Voll getroffen.","Das Resultat hat sich freiwillig gemeldet.","Herr Mark holt den Stempel. Sitzt.",
+ "Sieht einfach aus, wenn du’s machst.","Direkt auf den Punkt gerechnet.","Nächster Halt: die nächste Rechnung.",
+ "Dein Kopfrechenmotor läuft rund.","Kein Pfostenschuss. Der war drin.","Herr Mark guckt kurz auf die Uhr. Respekt.",
+ "Die Rechnung hat keine Nachspielzeit gebraucht.","Jawoll, sauber gelandet.","Genau die Zahl war gesucht.",
+ "Das war ein Treffer mit Ansage.","Da hat jemand vor dem Pausengong geliefert.","Voll ins Schwarze gerechnet."
+];
+const comeback=[
+ "Comeback geglückt!","Kurz neu gedacht. Jetzt sitzt’s!","Der zweite Anlauf war deiner.","Plot Twist: Du hast die Lösung!",
+ "Stark korrigiert!","Fehler gefunden. Rechnung gelöst.","Nochmals hingeschaut. Treffer.","Stark, du bist drangeblieben.",
+ "Einmal neu angepeilt, jetzt mitten ins Ziel.","Neuer Anlauf. Sauber gelandet.","Jetzt stimmt die Rechnung.",
+ "Gute Korrektur. Genau darum üben wir.","Die zweite Chance sitzt.","Der Tipp hat sich gelohnt.",
+ "Herr Mark feiert diesen zweiten Anlauf.","Abgebogen und wieder auf Kurs."
+];
+const endLines=[
+ ["Mathe ist manchmal ein Endgegner. Nimm dir für das Rückspiel eine Rechnung nach der anderen vor.",
+  "Bro, durchatmen. Dein Comeback beginnt mit genau einer Rechnung.","Wähle eine falsche Rechnung und probiere sie mit einem Tipp nochmals.",
+  "Herr Mark rückt den Trainerstuhl heran. ‹Schauen wir uns die erste in Ruhe an.›",
+  "Kein Stress. Beim nächsten Anlauf kennst du schon eine Stolperfalle mehr.",
+  "Zeitlupe erlaubt. Knack die nächste Rechnung in deinem Tempo.",
+  "Probiere eine knifflige Rechnung in zwei kleinere Schritte zu zerlegen.",
+  "Herr Mark legt den Taschenrechner weg. ‹Die nächste probieren wir zusammen.›",
+  "Heute waren ein paar Biester dabei. Nimm dir eines davon fürs Rückspiel vor.",
+  "Das war Training. Du darfst dich an der nächsten Rechnung neu versuchen.",
+  "Tief durchatmen, Tipp anschauen, nochmal anrollen.",
+  "Schon mal um die Ecke gerechnet? Manchmal hilft ein anderer Weg.",
+  "Gute Idee fürs Rückspiel: Starte mit einer Rechnung, bei der du fast richtig warst.",
+  "Dein nächster Treffer braucht nur eine richtig gelöste Rechnung."],
+ ["Yooo, richtig stabil! Die meisten Rechnungen hattest du im Griff.","Du hast gekocht! Einigen Zahlen fehlt noch eine Prise Übung.",
+  "Starke Runde. Schnapp dir eine Rechnung, die dich erwischt hat. Zeit fürs Rückspiel.",
+  "Herr Mark nickt. Erst einmal. Dann noch einmal. Das ist fast eine Standing Ovation.",
+  "Der Rechenmotor ist warm. Jetzt fehlt nur noch die letzte Kurve.",
+  "Herr Mark sagt ‹solide›. Im Lehrpersonendeutsch ist das schon fast ein Jubelschrei.",
+  "So kommt man in Fahrt. Beim Rückspiel kennst du die Strecke schon besser.",
+  "Die meisten Zahlen sitzen. Eine oder zwei möchten dich noch einmal sehen.",
+  "Starke Runde. Dein nächstes Ziel könnte ein zusätzlicher Treffer sein.",
+  "Da waren schon richtig saubere Rechnungen dabei. Darauf kannst du aufbauen.",
+  "Du hast gut getroffen. Beim nächsten Anlauf nehmen wir auch die Querschläger mit.",
+  "Herr Mark schaut auf die Tafel und pendelt zwischen Nicken und Klatschen.",
+  "Guter Lauf. Schau kurz, welche Aufgabe den grössten Umweg gemacht hat."],
+ ["SHEEESH! Herr Mark wischt sich eine Träne weg. ‹Das sind die Pollen.› Im November.",
+  "Der Taschenrechner hat gefragt, ob du ihm Nachhilfe gibst.","GOAT-Modus aktiviert. Irgendwo in Chur steht Herr Mark auf und klatscht.",
+  "Was war das bitte für eine Runde? Die Zahlen müssen kurz verschnaufen.",
+  "Der Torjubel für diese Runde gehört auf den Schulhausbeamer.",
+  "Die Rechenrunde war gerade drei Stationen schneller als erwartet.",
+  "Herr Mark wollte mitschreiben. Er kam bis zum Datum.",
+  "Der Pausengong hat sich kurz vorgedrängelt, weil er auch applaudieren wollte.",
+  "So sicher gerechnet, dass selbst die kniffligen Zahlen mitgeklatscht haben.",
+  "Ganz Chur hat kurz genickt. Gut, vielleicht war’s auch nur Herr Mark.",
+  "Die Zahlen haben dir gerade einen Ehrenplatz in der ersten Reihe freigehalten.",
+  "Du bist durch diese Runde gefahren wie mit dem Schnellzug durchs Rheintal.",
+  "Herr Mark holt Luft für eine Analyse und sagt dann einfach ‹Wow›.",
+  "Das war die Runde für einen extra grossen Knopf mit der Aufschrift ‹Nochmal!›"]
+];
+const recordLines=[
+ "Die Bestmarke ist gefallen. Herr Mark sucht schon einen dickeren Stift für die neue.",
+ "Dein früheres Ich hätte gerade mitgeklatscht.","Das Rekordbuch braucht eine frische Zeile.",
+ "Persönliche Bestleistung. Der Jubel gehört dir.","Der alte Rekord winkt dir hinterher.",
+ "Herr Mark hat die Bestmarke nachgemessen. Stimmt, du bist drüber!",
+ "Der Rekordstempel ist noch warm.","Neue Bestmarke. Schreib sie in Gedanken ganz oben hin."
+];
+const perfectLines=[
+ "Jede Rechnung sass. Herr Mark stellt sich extra gerade hin fürs Klatschen.",
+ "Einmal alles richtig, bitte. Die Kopfrechenarena liefert.",
+ "Jede Antwort ist mitten im Ziel gelandet.",
+ "Herr Mark wollte die kniffligste Rechnung nochmals anschauen. Du hattest sie schon im Griff.",
+ "Das war eine Runde mit lauter Häkchen. Sogar das letzte hatte noch Energie.",
+ "Diesen Zettel würde Herr Mark ans Lehrerpult hängen.",
+ "Alle Aufgaben im ersten Anlauf getroffen. Die Zahlen gönnen dir die Ehrenrunde.",
+ "Der Taschenrechner legt sich wieder hin. Du hast das übernommen."
+];
+const streakLines={
+  3:["Hattrick! Ganz ohne Fussball.","Drei Treffer. Herr Mark schaut genauer hin.","Dreimal sauber ins Ziel.","Drei Treffer, und du bist noch mitten in der Runde."],
+  5:["Fünf in Folge! Schöner Lauf.","High Five! Die Zahlen klatschen mit.","Herr Mark zählt an der Hand nach. Stimmt, es sind fünf.","Fünf Treffer direkt hintereinander. Das sitzt."],
+  long:["{n} AM STÜCK! Herr Mark braucht kurz einen Moment.","{n} Treffer! Der Taschenrechner möchte ein Autogramm.","Die Serie steht bei {n}. Jetzt klatscht sogar die zweite Reihe.","{n} ohne Unterbruch. Diese Serie hat richtig Schwung."]
+};
+const emptyLines=[
+ "Bereit für einen neuen Versuch? Mit einer Rechnung geht’s los.",
+ "Beim nächsten Anlauf reicht eine gelöste Aufgabe als Start.",
+ "Die Uhr war heute flott. Probier es bei der nächsten Runde in deinem Tempo."
+];
+const effects=[
+ ["🚀","✨","lift"],["🎉","🎊","burst"],["🔥","✦","lift"],["🌟","✧","bounce"],["🎈","•","lift"],
+ ["⚡","✦","tilt"],["🏆","✨","bounce"],["🌈","✧","wipe"],["🏀","✸","arc"],["⚽","✧","arc"],
+ ["🚠","✦","glide"],["🎯","•","burst"],["🎮","✦","tilt"],["🥁","♪","bounce"],["🛹","✧","glide"],
+ ["🪩","✦","spin"],["🎆","✺","pop"],["🛸","✧","swoop"],["🧩","◇","snap"],["🚂","·","dash"],
+ ["🏂","❋","swoop"],["🪄","★","twirl"],["🥇","✦","snap"],["🦘","•","doubleHop"],["✨","✧","pop"],
+ ["🦋","✿","flutter"],["🍿","✦","doubleHop"],["🏁","▪","dash"],["🌀","·","spin"],["🪁","✦","flutter"],
+ ["🌻","✿","grow"],["🍦","✧","drop"],["🛼","✺","twirl"]
+];
+const motions={
+ lift:[{transform:"translateY(22px) scale(.55)"},{transform:"translateY(-10px) scale(1.15)",offset:.68},{transform:"translateY(-16px)",opacity:0}],
+ burst:[{transform:"scale(.2) rotate(-20deg)"},{transform:"scale(1.22) rotate(8deg)",offset:.54},{transform:"scale(1)"}],
+ bounce:[{transform:"translateY(18px) scale(.8)"},{transform:"translateY(-12px) scale(1.12)",offset:.42},{transform:"translateY(4px)",offset:.72},{transform:"translateY(0)"}],
+ tilt:[{transform:"rotate(-40deg) scale(.45)"},{transform:"rotate(14deg) scale(1.2)",offset:.65},{transform:"rotate(0) scale(1)"}],
+ wipe:[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],
+ arc:[{transform:"translate(-21px,18px) rotate(-45deg)"},{transform:"translate(0,-14px) rotate(60deg)",offset:.52},{transform:"translate(13px,4px) rotate(130deg)"}],
+ glide:[{transform:"translate(-25px,12px)"},{transform:"translate(11px,-9px)"}],
+ spin:[{transform:"rotate(-160deg) scale(.35)",opacity:0},{transform:"rotate(25deg) scale(1.1)",offset:.72},{transform:"rotate(0) scale(1)",opacity:1}],
+ pop:[{transform:"scale(.15)"},{transform:"scale(1.25)",offset:.42},{transform:"scale(.92)",offset:.72},{transform:"scale(1)"}],
+ swoop:[{transform:"translate(-42px,-25px) rotate(-25deg)",opacity:0},{transform:"translate(12px,7px) rotate(15deg)",offset:.63},{transform:"translate(0,0) rotate(0)",opacity:1}],
+ snap:[{transform:"translate(20px,-28px) scale(.8)",opacity:0},{transform:"translate(-4px,3px) scale(1.08)",offset:.64},{transform:"translate(0,0)",opacity:1}],
+ dash:[{transform:"translateX(-48px)",opacity:0},{transform:"translateX(13px)",offset:.74},{transform:"translateX(0)",opacity:1}],
+ twirl:[{transform:"rotateY(-135deg) scale(.55)",opacity:0},{transform:"rotateY(15deg) scale(1.08)",offset:.74},{transform:"rotateY(0)",opacity:1}],
+ doubleHop:[{transform:"translateY(14px)"},{transform:"translateY(-17px)",offset:.3},{transform:"translateY(3px)",offset:.53},{transform:"translateY(-7px)",offset:.76},{transform:"translateY(0)"}],
+ flutter:[{transform:"translate(-20px,15px) rotate(-24deg)"},{transform:"translate(7px,-13px) rotate(20deg)",offset:.48},{transform:"translate(-3px,3px) rotate(-8deg)",offset:.75},{transform:"translate(0,0) rotate(0)"}],
+ grow:[{transform:"scale(.2)",opacity:0},{transform:"scale(1.07)",offset:.75},{transform:"scale(1)",opacity:1}],
+ drop:[{transform:"translateY(-31px) rotate(10deg)",opacity:0},{transform:"translateY(8px) rotate(-5deg)",offset:.62},{transform:"translateY(0) rotate(0)",opacity:1}]
+};
+const reactionBags=new Map();
+let feedbackTimer;
+function fromBag(list) {
+  let bag=reactionBags.get(list);
+  if(!bag) {
+    bag={remaining:[],last:null};
+    reactionBags.set(list,bag);
+  }
+  if(!bag.remaining.length) {
+    bag.remaining=[...list];
+    for(let i=bag.remaining.length-1;i>0;i--) {
+      const j=randomInt(0,i);
+      [bag.remaining[i],bag.remaining[j]]=[bag.remaining[j],bag.remaining[i]];
+    }
+    const final=bag.remaining.length-1;
+    if(final>0 && bag.remaining[final]===bag.last) {
+      [bag.remaining[0],bag.remaining[final]]=[bag.remaining[final],bag.remaining[0]];
+    }
+  }
+  bag.last=bag.remaining.pop();
+  return bag.last;
+}
+function animateFx(container,preset) {
+  const [icon,particle,motion]=preset;
+  container.replaceChildren();
+  const main=document.createElement("span");
+  main.textContent=icon;
+  container.append(main);
+  if(reduced||matchMedia("(prefers-reduced-motion: reduce)").matches||!main.animate) return;
+  const large=container.id==="effects";
+  const frames=large && motion==="lift"
+    ? [...motions.lift.slice(0,-1),{transform:"translateY(0) scale(1)",opacity:1}]
+    : motions[motion];
+  main.animate(frames,{duration:large?880:660,easing:"cubic-bezier(.18,.72,.35,1)",fill:"both"});
+  const particleCount=large?8:6;
+  for(let i=0;i<particleCount;i++) {
+    const star=document.createElement("span");
+    star.textContent=particle;star.className="particle";container.append(star);
+    const angle=i*2*Math.PI/particleCount;
+    star.animate([{opacity:.9,transform:"scale(.5)"},{opacity:0,transform:`translate(${Math.cos(angle)*(large?43:26)}px,${Math.sin(angle)*(large?36:25)}px) scale(1.2)`}],
+      {duration:460+i*40,delay:50,easing:"ease-out",fill:"both"});
+  }
+}
+function gamePage() {
+  return `<div class="game stack">
+    <div class="hud"><div class="hud-readouts">
+      <span><strong id="points">${fmt(game.points)}</strong> Pkt.</span><span id="streak">🔥 ${game.streak} in Folge</span><span id="clock"></span>
+    </div>${button("Abbrechen","exit-round","","danger")}</div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <section class="panel stack">
+      <div id="equation" class="equation">${esc(game.q.text)}</div>
+      <form data-form="answer" class="answer-form"><input id="answer" class="answer-input" name="answer" type="text"
+        aria-label="Deine Antwort" inputmode="numeric" autocomplete="off" autocapitalize="off" maxlength="18" required>
+        <button class="primary" type="submit">Bestätigen</button></form>
+      <div id="math-feedback" class="math-feedback" role="status"></div>
+      ${button("Weiter","advance","","primary",'id="advance" hidden')}
+    </section>
+    <div class="feedback"><div id="effects" class="effects" aria-hidden="true"></div><div>
+      <span id="phrase" class="line" aria-live="polite"></span><span id="previous" class="previous" role="status"></span></div></div>
+    <div class="row">${button(reduced?"Animationen einschalten":"Animationen ausschalten","reduce","","quiet",'id="reduce" aria-pressed="'+reduced+'"')}</div></div>`;
+}
+function startRound(config,retry=null) {
+  clearInterval(game?.ticker);
+  const now=performance.now();
+  const q=retry?retry[0]:nextQuestion(config,[]);
+  game={config,started:now,lastAction:now,active:0,deadline:now+config.duration*1000,q,
+    used:[q],items:[],tries:[],points:0,streak:0,review:retry,waiting:false,done:false,assignment,
+    id:uid(),before:rankState?.key===settingKey(config)?rankState.data.best:null};
+  switchTo("game");updateClock();focusInput();
+  if(config.duration) game.ticker=setInterval(updateClock,90);
+}
+function focusInput() {
+  const input=byId("answer");
+  if(input && !input.disabled) input.focus({preventScroll:true});
+}
+function updateClock() {
+  if(page!=="game"||game.done) return;
+  const g=game;
+  const count=g.review?g.review.length:10;
+  const remaining=g.config.duration?Math.max(0,Math.ceil((g.deadline-performance.now())/1000)):0;
+  byId("clock").textContent=g.config.duration?`${remaining} s`:`${Math.min(g.items.length+(g.waiting?0:1),count)}/${count}`;
+  byId("bar").style.width=(g.config.duration?100*remaining/g.config.duration:100*g.items.length/count)+"%";
+  if(g.config.duration&&!remaining) void finish();
+}
+function activity(g) {
+  const now=performance.now();
+  if(!document.hidden && !g.waiting) g.active+=Math.min(20_000,Math.max(0,now-g.lastAction));
+  g.lastAction=now;
+}
+document.addEventListener("visibilitychange",()=>{
+  if(page==="game" && game) game.lastAction=performance.now();
+});
+function showFeedback(result,second,previous) {
+  const g=game, phrase=byId("phrase"), area=byId("effects");
+  clearTimeout(feedbackTimer); area.replaceChildren();
+  const previousAnswer=byId("previous");
+  previousAnswer.textContent=previous;
+  previousAnswer.setAttribute("data-answer-state",previous?(result?"correct":"wrong"):"");
+  if(!result) {phrase.textContent=g.config.duration?"Weiter geht’s.":"";return;}
+  const streak=second?null:streakLines[g.streak] || (g.streak%10===0?streakLines.long:null);
+  phrase.textContent=fromBag(streak || (second?comeback:praise)).replace("{n}",g.streak);
+  animateFx(area,fromBag(effects));
+  const points=byId("points");
+  if(!reduced&&!matchMedia("(prefers-reduced-motion: reduce)").matches && points.animate) points.animate(
+    [{transform:"scale(1)"},{transform:"scale(1.17)"},{transform:"scale(1)"}],{duration:320});
+  feedbackTimer=setTimeout(()=>{if(phrase.isConnected) {phrase.textContent="";area.replaceChildren();}},2000);
+}
+function wholeAnswer(value) {
+  const digits=value.replace(/[’'\s]/g,"");
+  return /^\d+$/.test(digits)?Number(digits):NaN;
+}
+function markAnswer(input,state) {
+  if(!input) return;
+  input.setAttribute("data-answer-state",state);
+  input.setAttribute("aria-invalid",String(state==="wrong"));
+}
+function markGameAnswer(state) {
+  markAnswer(byId("answer"),state);
+  byId("equation").setAttribute("data-answer-state",state);
+}
+function acceptAnswer(value) {
+  const g=game;
+  if(!g || g.waiting || g.done) return;
+  if(g.config.duration && performance.now()>=g.deadline) {void finish();return;}
+  const input=byId("answer");
+  const answer=wholeAnswer(value);
+  if(!Number.isSafeInteger(answer)) {
+    markGameAnswer("wrong");
+    byId("math-feedback").innerHTML=notice("Gib eine ganze Zahl ein.","error-box");
+    input.select();return;
+  }
+  activity(g);
+  const correct=answer===g.q.answer,second=g.tries.length>0;
+  markGameAnswer(correct?"correct":"wrong");
+  g.tries.push(correct);
+  if(!g.review) g.points+=correct?100:-50;
+  if(!correct) g.streak=0;
+  else if(!second) g.streak++;
+  byId("points").textContent=fmt(g.points);
+  byId("streak").textContent=`🔥 ${g.streak} in Folge`;
+  const solved=questionText(g.q,true);
+  const previous=g.config.duration
+    ? (correct?`Richtig · ${solved}`:`Falsch: ${fmt(answer)} · Lösung: ${solved}`)
+    : "";
+  showFeedback(correct,second,previous);
+  const feedback=byId("math-feedback");
+  feedback.replaceChildren();
+  if(!correct&&!second&&!g.config.duration) {
+    feedback.innerHTML=notice(`Falsch. ${g.q.tip}`,"error-box");
+    input.select();return;
+  }
+  g.items.push({q:g.q,attempts:[...g.tries]});
+  if(g.config.duration) {
+    if(g.items.length===240) {void finish();return;}
+    nextInRound();
+    return;
+  }
+  g.waiting=true;
+  input.disabled=true;
+  byId("equation").textContent=solved;
+  if(!correct) byId("equation").setAttribute("data-answer-state","");
+  feedback.innerHTML=notice(correct?"Richtig.":`Falsch: ${fmt(answer)}. ${g.q.way}`,correct?"solution":"error-box");
+  byId("advance").hidden=false;
+  byId("advance").focus({preventScroll:true});
+  updateClock();
+}
+function nextInRound() {
+  const g=game, count=g.review?g.review.length:10;
+  if(g.waiting && g.items.length>=count) {void finish();return;}
+  g.q=g.review?g.review[g.items.length]:nextQuestion(g.config,g.used);
+  g.used.push(g.q);g.tries=[];g.waiting=false;g.lastAction=performance.now();
+  byId("equation").textContent=g.q.text;
+  byId("math-feedback").replaceChildren();
+  byId("advance").hidden=true;
+  byId("answer").disabled=false;byId("answer").value="";
+  markGameAnswer("");
+  updateClock();focusInput();
+}
+async function finish() {
+  const g=game;
+  if(!g||g.done) return;
+  activity(g);g.done=true;clearInterval(g.ticker);
+  const stats=roundStats(g.items,g.config.duration);
+  const elapsed=Math.min(3600,(performance.now()-g.started)/1000);
+  const payload={id:g.id,settings:g.config,items:g.items.map(({q,attempts})=>({q,attempts})),
+    active:Math.min(g.config.duration||600,g.active/1000),elapsed,assignment:g.assignment};
+  const key=settingKey(g.config);
+  const prevBest=practice()?Math.max(-Infinity,...testRounds.filter(r=>r.key===key).map(r=>r.points)):g.before;
+  const isRecord=Number.isFinite(prevBest)&&stats.points>prevBest&&stats.total>0;
+  const accuracy=stats.total?stats.first/stats.total:0;
+  const tier=accuracy>.9?2:accuracy>=.7?1:0;
+  const lines=!stats.total?emptyLines:isRecord?recordLines:stats.bonus?perfectLines:endLines[tier];
+  last={...stats,settings:g.config,items:g.items,review:g.review,rank:null,isRecord,payload,save:"",tier,
+    line:fromBag(lines),motion:fromBag(finaleMotions)};
+  assignment=null;
+  if(!g.review && practice() && stats.total) testRounds.unshift({...stats,...payload,key,created:Date.now()});
+  switchTo("finale");
+  byId("finale-title").focus({preventScroll:true});
+  finaleTimer=setTimeout(revealResult,7200);
+  if(!g.review && !practice() && stats.total) await saveRound(last);
+}
+const finaleMotions=["burst","rain","wave","orbit","slide","ripple"];
+const finaleStyles=[
+  {tone:"steady",title:"Weiter geht’s!",icons:["🌱","🧩","💪","🐢","🧭","🏃"]},
+  {tone:"bright",title:"Stark gespielt!",icons:["🌈","⚡","🎉","🪁","🎯","🏀"]},
+  {tone:"glow",title:"SHEEESH, was für eine Runde!",icons:["🚀","🌟","🏆","🎆","🥇","🪩"]}
+];
+const recordIcons=["🏆","🏁","🥇","👑","🚀","🎆"];
+let finaleTimer;
+function finalePage() {
+  const style=finaleStyles[last.tier];
+  const title=last.isRecord?"Neuer Rekord!":last.bonus?"Perfekte Runde!":!last.total?"Die Zeit ist um":style.title;
+  const colors=["var(--soft)","var(--mint)","var(--amber)","var(--rose)","var(--blue)"];
+  const shapes=Array.from({length:20},(_,i)=>{
+    const angle=i*2*Math.PI/20;
+    const radius=30+i%4*4;
+    const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
+    return `<span class="finale-particle" style="--dx:${dx.toFixed(1)}vw;--dy:${dy.toFixed(1)}vh;--size:${13+i%5*8}px;--turn:${i*21}deg;--round:${i%2?'50%':'22%'};--delay:${i%5*48}ms;--confetti:${colors[i%colors.length]}"></span>`;
+  }).join("");
+  return `<section class="finale" data-tone="${style.tone}" data-motion="${last.motion}" aria-labelledby="finale-title">
+    <div aria-hidden="true">${shapes}</div><div class="finale-content">
+      <span class="finale-icon" aria-hidden="true">${fromBag(last.isRecord||last.bonus?recordIcons:style.icons)}</span>
+      <h1 id="finale-title" tabindex="-1">${title}</h1>
+      <p>${esc(last.line)}</p>
+      ${button("Resultat anzeigen","show-result","","primary")}
+    </div></section>`;
+}
+function revealResult() {
+  if(page!=="finale") return;
+  clearTimeout(finaleTimer);
+  switchTo("result");
+  byId("result-title").focus({preventScroll:true});
+}
+async function saveRound(round) {
+  round.save="Wird gespeichert …";
+  const node=byId("save-status");
+  if(node) node.textContent=round.save;
+  try {
+    const data=await api("round",round.payload);
+    round.rank=data.rank;round.save="Runde gespeichert.";
+  } catch(error) {round.save=error.message;round.failed=true;}
+  if(page==="result" && last===round) {
+    byId("save-status").textContent=round.save;
+    byId("retry-save").hidden=!round.failed;
+    if(round.rank) byId("result-rank").innerHTML=rankHTML(round.rank);
+  }
+}
+function resultFeedback(round) {
+  if(round.review) {
+    return round.solved
+      ? "Stark, dass du dir die kniffligen Aufgaben nochmals vorgenommen hast. Jetzt sitzen einige davon schon besser!"
+      : "Gut, dass du diese Aufgaben nochmals ausprobiert hast. Rechne beim nächsten Versuch Schritt für Schritt.";
+  }
+  if(!round.total) return "Gut, dass du den Zeitmodus ausprobiert hast. Ohne Zeitdruck kannst du in Ruhe loslegen.";
+  if(round.isRecord) return "Richtig stark! Du hast deine eigene Bestmarke geknackt.";
+  if(round.bonus) return "Klasse! Jede Aufgabe sass im ersten Versuch.";
+  if(round.tier>=1) return "Starke Runde! Die meisten Aufgaben hast du auf Anhieb gelöst.";
+  if(round.solved>round.first) return "Gut drangeblieben! Im zweiten Anlauf hast du weitere Aufgaben geknackt.";
+  return "Gut, dass du bis zum Schluss drangeblieben bist. Such dir eine knifflige Aufgabe aus und versuch sie in Ruhe nochmals.";
+}
+function resultPage() {
+  if(!last) return "";
+  const r=last;
+  return `<div class="layout"><section class="panel stack">
+    ${r.isRecord?pill("NEUER REKORD!"):""}
+    <h1 id="result-title" tabindex="-1">${r.review?"Fehler wiederholt":"Runde geschafft!"}</h1>
+    ${r.review?"":`<div class="result-head">${fmt(r.points)} Punkte</div>
+    ${r.bonus?notice(`Perfekte Runde! Bonus +${fmt(r.bonus)} Punkte.`,"solution"):""}`}
+    ${notice(resultFeedback(r),"result-feedback")}
+    <div class="stats">${stat(`${r.first}/${r.total}`,"Im ersten Versuch richtig")}${stat(r.solved,"Richtig gelöst")}${stat(r.best,"Beste Serie")}</div>
+    <small id="save-status" role="status">${esc(r.save)}</small>
+    ${button("Speichern wiederholen","retry-save","","",`id="retry-save" ${r.failed?"":"hidden"}`)}
+    <div class="row">${button("Nochmals üben","again","","primary")}
+      ${r.items.some(item=>!item.attempts[0])?button("Fehler nochmals üben","redo"):""}
+      ${button("Anderen Bereich wählen","home")}${button("Knobelauftrag","riddle")}${button("Fixierendes Kopfrechnen","challenge")}</div>
+    </section><section class="panel stack"><h2>${r.items.some(item=>!item.attempts[0])?"Deine Fehler und die Lösungen":"Deine Rechnungen"}</h2>
+    <div class="overflow" style="max-height:290px"><table><thead><tr><th>Rechnung mit Lösung</th><th>1. Versuch</th></tr></thead><tbody>
+      ${r.items.map(item=>`<tr><td>${esc(questionText(item.q,true))}</td><td>${item.attempts[0]?"Richtig":"Falsch"}</td></tr>`).join("")}
+    </tbody></table></div>${r.review?"":'<h3>Bestleistungen</h3><div id="result-rank">'+rankHTML(r.rank,practice()?"Testprofil":"Noch keine Rangliste für diese Runde.")+"</div>"}</section></div>`;
+}
+function riddlePage() {
+  const riddle=riddles[last.settings.topic];
+  return `<section class="panel stack"><h1>Knobelauftrag</h1><p class="challenge-prompt">${esc(riddle[0])}</p>
+    <details><summary>Lösung ansehen</summary><p class="solution">${esc(riddle[1])}</p></details>
+    <div>${button("Zurück zur Runde","result")}</div></section>`;
+}
+function pool() {return [...builtin,...pupilData.custom];}
+function challengePage() {
+  const statuses=new Map(pupilData.progress.map(item=>[item.task,item.status]));
+  const available=pool();
+  const unseen=available.filter(task=>!statuses.has(task.id));
+  const begun=available.filter(task=>statuses.get(task.id)==="begun");
+  const solved=available.length-unseen.length-begun.length;
+  let taskCard="";
+  if(currentTask) {
+    const t=currentTask,done=statuses.get(t.id)==="solved";
+    taskCard=`<section class="panel stack"><div class="row between">${pill(t.type)}
+      ${button(done?"Zur Übersicht":"Abbrechen","challenge-close","",done?"":"danger")}</div>
+      <h2>${esc(t.title)}</h2><p class="challenge-prompt">${esc(t.prompt)}</p>
+      ${done?notice("Richtig gelöst.","solution"):
+        t.options.length?`<div class="spread task-options">${t.options.map(option=>button(esc(option),"check-option",option)).join("")}</div>`:
+        `<form data-form="challenge-answer" class="stack task-input">
+          <label>Deine Antwort<input id="challenge-answer" name="answer" autocomplete="off" maxlength="120" required></label>
+          <button class="primary" type="submit">Antwort prüfen</button><p role="alert" class="error-box" hidden></p></form>`}
+      <p role="status" id="challenge-status" data-answer-state="${done?"correct":challengeStatus?"wrong":""}" ${challengeStatus?"":"hidden"}>${esc(challengeStatus)}</p>
+      <div class="row">${!done?button(challengeHint?"Tipp ausblenden":"Tipp anzeigen","challenge-hint"):""}
+        ${button(challengeWay||done?"Lösung angezeigt":"Lösung ansehen","challenge-way","","",challengeWay||done?"disabled":"")}
+        ${done&&unseen.length?button("Nächste neue Aufgabe","challenge-new","","primary"):""}</div>
+      ${challengeHint?notice(t.hint):""}
+      ${challengeWay||done?`<p class="solution"><strong>${esc(t.answers[0])}</strong> · ${esc(t.way)}</p>`:""}
+      </section>`;
+  }
+  return `<div class="stack"><section class="hero"><p class="eyebrow">Freiwillige Zusatzaufgaben</p><h1>Fixierendes Kopfrechnen</h1>
+    <p>Rechne im Kopf. Notiere nur das Resultat.</p></section>
+    <div class="layout"><div class="stack">${taskCard||`<section class="panel stack"><h2>Bereit für eine Herausforderung?</h2>
+      ${solved===available.length?notice("Du hast alle Aufgaben gelöst. Herr Mark sieht das im Dashboard.","solution"):
+        notice("Sobald du eine Aufgabe öffnest, kannst du sie jederzeit fortsetzen.")}</section>`}</div>
+    <section class="panel stack"><h2>Dein Aufgabenpool</h2><div class="stats">${stat(unseen.length,"Neu")}${stat(begun.length,"Begonnen")}${stat(solved,"Gelöst")}</div>
+    ${unseen.length?button("Neue Aufgabe","challenge-new","","primary"):""}
+    ${begun.length?"<h3>Weiterarbeiten</h3>"+begun.map(task=>button(esc(task.title)+" · "+task.id.toUpperCase().slice(0,5),"challenge-open",task.id)).join(""):""}
+    </section></div></div>`;
+}
+async function recordTask(id,status) {
+  if(!practice()) await api("progress",{id,status});
+  const current=pupilData.progress.find(item=>item.task===id);
+  if(current?.status==="solved") return;
+  pupilData.progress=pupilData.progress.filter(item=>item.task!==id);
+  pupilData.progress.unshift({task:id,status,updated:Date.now()});
+  if(practice()) testProgress=pupilData.progress;
+}
+async function openTask(task) {
+  if(!task) return;
+  await recordTask(task.id,"begun");
+  currentTask=task;challengeStatus="";challengeHint=false;challengeWay=false;
+  render();
+}
+async function checkTask(value) {
+  const task=currentTask;
+  if(!task) return;
+  if(matchAnswer(task,value)) {
+    await recordTask(task.id,"solved");
+    if(page!=="challenge"||currentTask!==task) return;
+    challengeStatus="Richtig. Gut geknobelt!";
+    challengeWay=true;render();
+    const place=byId("challenge-status"), visual=document.createElement("span");
+    visual.className="effects";
+    visual.style.display="inline-block";visual.style.verticalAlign="middle";
+    visual.setAttribute("aria-hidden","true");place.append(visual);
+    animateFx(visual,fromBag(effects));
+  } else {
+    challengeStatus="Falsch. Der Tipp kann dir beim nächsten Versuch helfen.";
+    const node=byId("challenge-status");
+    markAnswer(byId("challenge-answer"),"wrong");
+    node.setAttribute("data-answer-state","wrong");
+    node.textContent=challengeStatus;node.hidden=false;
+  }
+}
+function sums(rounds) {
+  return rounds.reduce((a,r)=>({
+    rounds:a.rounds+1,total:a.total+r.total,first:a.first+r.first,points:a.points+r.points,
+    active:a.active+r.active,last:Math.max(a.last,r.created)
+  }),{rounds:0,total:0,first:0,points:0,active:0,last:0});
+}
+function groupItems(rounds) {
+  const groups=new Map(),mistakes=new Map();
+  for(const r of rounds) for(const item of r.items) {
+    const {q,attempts}=item;
+    const label=q.row?`${q.row}er-Reihe`:topics[q.area].name;
+    const group=groups.get(label)||{label,total:0,first:0,tipped:0,missed:0};
+    group.total++;group.first+=attempts[0]?1:0;
+    group.tipped+=!attempts[0]&&attempts.includes(true)?1:0;
+    group.missed+=attempts.includes(true)?0:1;
+    groups.set(label,group);
+    if(!attempts[0]) {
+      const key=questionText(q);
+      const stats=mistakes.get(key)||{key,count:0};
+      stats.count++;
+      mistakes.set(key,stats);
+    }
+  }
+  return {groups:[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,"de-CH",{numeric:true})),
+    wrong:[...mistakes.values()].filter(x=>x.count>=2).sort((a,b)=>b.count-a.count).slice(0,8)};
+}
+function bars(rounds,timed=false) {
+  const sorted=rounds.slice(0,10).reverse();
+  const max=timed?Math.max(1,...sorted.map(r=>r.first)):100;
+  if(!sorted.length) return "<small>Hier erscheinen deine Runden, sobald du geübt hast.</small>";
+  return `<div class="chart">${sorted.map(r=>{
+    const value=timed?r.first:pct(r.first,r.total);
+    return `<div class="chart-line"><small>${dateLabel(r.created)}</small><div class="track" aria-hidden="true">
+     <span style="width:${100*value/max}%"></span></div><strong>${timed?value+" richtig":value+" %"}</strong></div>`;
+  }).join("")}</div>`;
+}
+function roundTable(rounds) {
+  if(!rounds.length) return "<p>Hier erscheinen deine abgeschlossenen Runden.</p>";
+  return `<div class="overflow"><table><thead><tr><th>Übung</th><th>Datum</th><th>1. Versuch</th><th>Punkte</th></tr></thead>
+    <tbody>${rounds.slice(0,12).map(r=>`<tr><td>${esc(formatSettings(r.settings))}</td><td>${dateLabel(r.created)}</td>
+      <td>${r.first}/${r.total}</td><td>${fmt(r.points)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function progressPage() {
+  const sum=sums(pupilData.rounds), tasks=pupilData.assignments;
+  return `<div class="stack"><section class="hero"><h1>Mein Fortschritt</h1></section>
+  <div class="layout"><section class="panel stack"><h2>Trefferquote</h2><div class="stats">
+    ${stat(sum.rounds,"Runden")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","1. Versuch")}${stat(durationLabel(sum.active),"Aktiv geübt")}</div>
+    ${bars(pupilData.rounds)}</section>
+  <section class="panel stack"><h2>Meine Aufträge</h2>
+    ${tasks.length?tasks.map(item=>`<div class="notice stack"><strong>${esc(formatSettings(item.settings))}</strong>
+      ${item.finished?`<small>Erledigt am ${dateLabel(item.finished)}</small>`:button("Auftrag starten","assigned",item.id,"primary")}</div>`).join(""):"<p>Aktuell ist keine Übung zugewiesen.</p>"}
+  </section></div><section class="panel stack"><h2>Letzte Runden</h2>${roundTable(pupilData.rounds)}</section></div>`;
+}
+const dateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Zurich",year:"numeric",month:"2-digit",day:"2-digit"});
+function localDay(ms) {
+  const fields=Object.fromEntries(dateFormatter.formatToParts(ms).map(({type,value})=>[type,Number(value)]));
+  return Date.UTC(fields.year,fields.month-1,fields.day);
+}
+function visibleRounds() {
+  const today=localDay(Date.now());
+  const monday=today-((new Date(today).getUTCDay()+6)%7)*86400000;
+  return classData.rounds.filter(r=>period==="week"?localDay(r.created)>=monday:period==="month"?r.created>=Date.now()-30*86400000:true);
+}
+function dashboardPage() {
+  if(!classData) return "<p>Die Übersicht wird geladen …</p>";
+  if(detailId) return detailPage();
+  const rounds=visibleRounds(), sum=sums(rounds);
+  const size=builtin.length+classData.custom.length;
+  const people=classData.profiles.map(pupil=>{
+    const r=rounds.filter(r=>r.pupil===pupil.id);
+    const extra=classData.progress.filter(p=>p.pupil===pupil.id);
+    return {...pupil,stats:sums(r),r,remaining:size-extra.length,solved:extra.filter(p=>p.status==="solved").length};
+  });
+  const low=people.filter(pupil=>pupil.remaining<=3);
+  const trouble=new Map();
+  const recent=classData.rounds.filter(r=>localDay(r.created)>=localDay(Date.now())-((new Date(localDay(Date.now())).getUTCDay()+6)%7)*86400000);
+  for(const p of people) {
+    for(const group of groupItems(recent.filter(r=>r.pupil===p.id)).groups) {
+      if(group.total>=10 && group.first/group.total<.7) {
+        const affected=trouble.get(group.label)||[];
+        affected.push(`${p.name} (${group.first}/${group.total})`);
+        trouble.set(group.label,affected);
+      }
+    }
+  }
+  const hardest=[...trouble].sort((a,b)=>b[1].length-a[1].length).slice(0,5);
+  const gains=[];
+  for(const p of people) {
+    const modes=new Map();
+    for(const r of p.r) {
+      const old=modes.get(r.key)||[];
+      old.push(r);modes.set(r.key,old);
+    }
+    for(const [key,[latest,previous]] of modes) {
+      if(previous && latest.first/latest.total-previous.first/previous.total>=.15) gains.push({p,latest,previous});
+    }
+  }
+  const taskCount=classData.assignments.length,doneCount=classData.assignments.filter(a=>a.finished).length;
+  return `<div class="stack">
+  <section class="hero"><p class="eyebrow">${user.role==="demoTeacher"?"Vorschau · Beispieldaten":"Lehrpersonenbereich"}</p><h1>Klassenübersicht</h1>
+    <p>Übungsresultate, Zusatzfortschritt und Aufträge der letzten 14 Tage.</p>
+    <div class="row">${button("Daten aktualisieren","refresh","","primary")}
+    ${button("Klassenlink kopieren","class-link","","",classData.classKey?"":"disabled")}</div></section>
+  ${low.length?`<section class="panel stack warning"><h2>Es braucht neue Aufgaben fürs Fixierende Kopfrechnen</h2>
+    <p>${esc(low.map(p=>`${p.name} (${p.remaining} neu, ${p.solved} gelöst)`).join(", "))}. Im Pool sind ${size} Aufgaben.</p>
+    <a class="button" href="#new-task">Aufgabe hinzufügen</a></section>`:""}
+  <div class="spread">
+    <section class="panel stack"><h2>Diese Woche schwierig</h2>
+      ${hardest.length?hardest.map(([name,affected])=>`<details><summary>${esc(name)} · ${affected.length} ${affected.length===1?"Kind":"Kinder"}</summary>
+      <p>${esc(affected.join(", "))}</p></details>`).join(""):"<small>Hinweise erscheinen bei mindestens 10 Versuchen im Bereich und unter 70 % im ersten Versuch.</small>"}</section>
+    <section class="panel stack"><h2>Fortschritte</h2>${gains.length?gains.slice(0,4).map(({p,latest,previous})=>
+      `<p><strong>${esc(p.name)}</strong> · ${previous.first}/${previous.total} → ${latest.first}/${latest.total}<br><small>${esc(formatSettings(latest.settings))}</small></p>`).join(""):
+      "<small>Hier erscheinen Verbesserungen ab 15 Prozentpunkten in vergleichbaren Runden.</small>"}</section>
+    <section class="panel stack"><h2>Aufträge</h2><div class="stats">${stat(taskCount-doneCount,"Offen")}${stat(doneCount,"Abgeschlossen")}</div></section>
+  </div>
+  <section class="panel stack"><div class="row between"><h2>Übungsleistungen</h2><div class="row">
+    ${[["week","Diese Woche"],["month","Letzte 30 Tage"],["all","Gesamt"]].map(([key,label])=>button(label,"period",key,"chip",`aria-pressed="${period===key}"`)).join("")}</div></div>
+    <div class="stats">${stat(sum.rounds,"Runden")}${stat(sum.total,"Aufgaben")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","Im ersten Versuch richtig")}</div>
+    ${people.length?`<div class="overflow"><table><thead><tr><th>Vorname</th><th>Letzte Aktivität</th><th>Aktiv geübt</th><th>Runden</th><th>Aufgaben</th><th>Punkte</th><th>1. Versuch</th><th>Zusatz neu</th></tr></thead>
+      <tbody>${people.map(p=>`<tr><td>${button(esc(p.name),"detail",p.id)}</td><td>${dateLabel(Math.max(p.stats.last,...classData.progress.filter(x=>x.pupil===p.id).map(x=>x.updated)))}</td>
+        <td>${durationLabel(p.stats.active)}</td><td>${p.stats.rounds}</td><td>${p.stats.total}</td><td>${fmt(p.stats.points)}</td>
+        <td>${p.stats.total?`${pct(p.stats.first,p.stats.total)} % (${p.stats.first}/${p.stats.total})`:"—"}</td><td>${p.remaining}</td></tr>`).join("")}</tbody></table></div>`:
+     "<p>Sobald du Profile anlegst, erscheinen sie hier.</p>"}</section>
+  <div class="layout"><section class="panel stack"><h2>Klasse und Loginkarten</h2>
+    <form data-form="new-pupil" class="stack"><div class="spread">
+    <label>Vorname<input name="name" required maxlength="50" autocomplete="off"></label>
+    <label>Zahlencode<input id="new-pin" name="pin" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" value="${randomCode()}"></label></div>
+    <div class="row">${button("Neuer Code","random-pin")}<button class="primary">Profil hinzufügen</button></div>
+    <p role="alert" class="error-box" hidden></p></form>
+    ${people.length?`<div class="row">${button("Alle auswählen","select-all")}${button("Auswahl aufheben","select-none")}</div>
+    <div class="overflow"><table><thead><tr><th>Vorname</th><th>Zahlencode</th><th></th></tr></thead><tbody>
+    ${people.map(p=>`<tr><td><label><input type="checkbox" data-select value="${esc(p.id)}" ${selected.has(p.id)?"checked":""}>${esc(p.name)}</label></td>
+      <td>${esc(p.pin)}</td><td>${button("Löschen","remove-pupil",p.id,"danger")}</td></tr>`).join("")}</tbody></table></div>
+    <div class="row">${button("Loginkarten als PDF herunterladen","login-pdf","","primary")}</div>
+    <small>Mit Auswahl werden die markierten Karten gedruckt. Ohne Auswahl erhältst du die ganze Klasse.</small>`:""}
+  </section><section class="panel stack" id="new-task"><h2>Neue Zusatzaufgabe</h2><p>${size} Aufgaben im Pool.</p>
+    <form class="stack" data-form="new-task">
+    <label>Titel<input name="title" maxlength="80"></label>
+    <label>Bereich<input name="type" maxlength="40" placeholder="z. B. Brüche"></label>
+    <label>Aufgabe<textarea name="prompt" required maxlength="700" rows="3"></textarea></label>
+    <label>Richtige Antwort<input name="answer" required maxlength="160" placeholder="Mehrere Lösungen mit | trennen"></label>
+    <label>Tipp<input name="hint" maxlength="400"></label>
+    <label>Lösungsweg<textarea name="way" required maxlength="700" rows="3"></textarea></label>
+    <button class="primary">Zum Aufgabenpool hinzufügen</button><p role="alert" class="error-box" hidden></p></form>
+  </section></div></div>`;
+}
+function detailPage() {
+  const pupil=classData.profiles.find(p=>p.id===detailId);
+  if(!pupil) {detailId=null;return dashboardPage();}
+  const rounds=visibleRounds().filter(r=>r.pupil===detailId), sum=sums(rounds);
+  const {groups,wrong}=groupItems(rounds);
+  const assignments=classData.assignments.filter(a=>a.pupil===detailId);
+  const progress=classData.progress.filter(p=>p.pupil===detailId);
+  const modes=new Map(rounds.filter(r=>r.settings.duration).map(r=>[r.key,formatSettings(r.settings)]));
+  const mode=modes.has(detailMode)?detailMode:modes.keys().next().value;
+  return `<div class="stack"><div>${button("Klassenübersicht","detail","","quiet")}</div>
+  <section class="hero"><p class="eyebrow">Lernfortschritt</p><h1>${esc(pupil.name)}</h1></section>
+  <div class="layout"><section class="panel stack"><h2>Im ersten Versuch richtig</h2>
+    <div class="stats">${stat(sum.first+"/"+sum.total,"Treffer")}${stat(durationLabel(sum.active),"Aktiv geübt")}</div>
+    ${bars(rounds)}</section><section class="panel stack"><h2>Vergleichbare Zeitrunden</h2>
+    ${mode?`<label>Auswahl<select id="detail-mode">${[...modes].map(([key,label])=>`<option value="${esc(key)}" ${key===mode?"selected":""}>${esc(label)}</option>`).join("")}</select></label>
+    ${bars(rounds.filter(r=>r.key===mode),true)}`:"<p>Hier erscheinen die richtigen Antworten in Zeitrunden mit derselben Auswahl.</p>"}</section></div>
+  <section class="panel stack"><h2>Bereiche und Reihen</h2>${groups.length?`<div class="overflow"><table><thead><tr><th>Bereich oder Reihe</th><th>1. Versuch</th><th>Mit Tipp gelöst</th><th>Noch falsch</th></tr></thead>
+    <tbody>${groups.map(g=>`<tr><td>${esc(g.label)}</td><td>${g.first} von ${g.total}</td><td>${g.tipped}</td><td>${g.missed}</td></tr>`).join("")}</tbody></table></div>`:
+    "<p>Für diesen Zeitraum sind noch keine Runden erfasst.</p>"}
+    <h3>Wiederholt falsch</h3>
+    ${wrong.length?`<ul>${wrong.map(w=>`<li>${esc(w.key)} · ${w.count} falsche Erstversuche</li>`).join("")}</ul>`:"<small>Hier erscheinen Rechnungen mit mindestens zwei falschen Erstversuchen.</small>"}</section>
+  <div class="layout"><section class="panel stack"><h2>Übung zuweisen</h2>
+    ${chips("Bereich",Object.entries(topics).map(([key,t])=>[key,t.name]),[assignSettings.topic],"topic","assign-")}
+    ${assignSettings.topic?controls(assignSettings,"assign-"):""}
+    <div class="row">${button(`An ${esc(pupil.name)} zuweisen`,"assign",pupil.id,"primary",enough(assignSettings)?"":"disabled")}</div>
+    ${assignments.map(item=>`<p class="notice">${esc(formatSettings(item.settings))} · ${item.finished?"Erledigt":"Offen"}</p>`).join("")}</section>
+    <section class="panel stack"><h2>Fixierendes Kopfrechnen</h2><div class="stats">
+      ${stat(builtin.length+classData.custom.length-progress.length,"Neu")}
+      ${stat(progress.filter(p=>p.status==="begun").length,"Begonnen")}
+      ${stat(progress.filter(p=>p.status==="solved").length,"Gelöst")}</div></section></div>
+    <section class="panel stack"><h2>Letzte Runden mit Stufe</h2>${roundTable(rounds)}</section></div>`;
+}
+function linkForClass() {
+  const link=new URL(location.href);
+  link.hash=classData.classKey?"klasse="+classData.classKey:"";
+  return link.toString();
+}
+function pdfString(value) {
+  return "(" + Array.from(value,char => {
+    const cp=char.codePointAt(0);
+    if(cp>126) return "\\"+cp.toString(8).padStart(3,"0");
+    return "()\\".includes(char) ? "\\"+char : char;
+  }).join("") + ")";
+}
+function pdfCards() {
+  const chosen=classData.profiles.filter(p=>!selected.size||selected.has(p.id));
+  if(!chosen.length) return;
+  const link=linkForClass();
+  if(chosen.some(p=>Array.from(p.name).some(c=>c.codePointAt(0)>255))) {
+    const print=byId("print-cards");
+    print.innerHTML=Array.from({length:Math.ceil(chosen.length/10)},(_,i)=>`<div class="print-page">${chosen.slice(i*10,i*10+10).map(p=>
+      `<article class="print-card"><strong>Kopfrechenarena</strong><br>Vorname: ${esc(p.name)}<br>Zahlencode: <b>${esc(p.pin)}</b><br><small>${esc(link)}</small></article>`).join("")}</div>`).join("");
+    window.print();
+    return;
+  }
+  const mm=72/25.4;
+  const width=92*mm,height=51*mm;
+  const maxLink=50;
+  const objects=[
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
+  ];
+  const pages=[];
+  for(let offset=0;offset<chosen.length;offset+=10) {
+    const commands=["0.54 G", "[4 3] 0 d"];
+    const annotations=[];
+    chosen.slice(offset,offset+10).forEach((p,i)=>{
+      const x=(13+i%2*92)*mm,y=(297-18-Math.floor(i/2)*51)*mm;
+      commands.push(`${x} ${y-height} ${width} ${height} re S`);
+      const text=(value,fontSize,dy,bold=false)=>commands.push(
+        `BT /${bold?"F2":"F1"} ${fontSize} Tf ${x+6*mm} ${y-dy*mm} Td ${pdfString(value)} Tj ET`);
+      text("Kopfrechenarena",14,10,true);
+      text("Vorname: "+p.name,p.name.length>31?8:11,19);
+      text("Zahlencode: "+p.pin,12,28,true);
+      const address=link.length>maxLink*4?link.slice(0,maxLink*4-3)+"...":link;
+      for(let j=0;j<address.length;j+=maxLink) text(address.slice(j,j+maxLink),8,34+(j/maxLink)*3.5);
+      annotations.push(`<< /Type /Annot /Subtype /Link /Rect [${x+5*mm} ${y-49*mm} ${x+86*mm} ${y-31*mm}] /Border [0 0 0] /A << /S /URI /URI ${pdfString(link)} >> >>`);
+    });
+    const stream=commands.join("\n")+"\n";
+    const content=objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+    const page=objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${content} 0 R /Annots [${annotations.join(" ")}] >>`);
+    pages.push(page);
+  }
+  objects[1]=`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map(n=>n+" 0 R").join(" ")}] >>`;
+  let payload="%PDF-1.4\n";
+  const offsets=objects.map((data,index)=>{
+    const offset=payload.length;
+    payload+=`${index+1} 0 obj\n${data}\nendobj\n`;
+    return String(offset).padStart(10,"0")+" 00000 n \n";
+  });
+  const xref=payload.length;
+  payload+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n${offsets.join("")}trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const url=URL.createObjectURL(new Blob([payload],{type:"application/pdf"}));
+  const anchor=document.createElement("a");
+  anchor.href=url;anchor.download="Loginkarten-Kopfrechenarena.pdf";
+  anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30_000);
+}
+function examples() {
+  const profiles=[{id:"1",name:"Mila",pin:"0420"},{id:"2",name:"Noa",pin:"2164"},{id:"3",name:"Liv",pin:"8130"},{id:"4",name:"Elin",pin:"5498"}];
+  const config={topic:"small",level:"medium",duration:0,rows:[7],mix:[]};
+  const now=Date.now();
+  const good=[[8,10],[5,6],[7],[4,7]];
+  const rounds=profiles.flatMap((p,i)=>good[i].map((correct,j)=>{
+    const items=range(1,10).map(n=>({q:makeQuestion(config),attempts:n<=correct?[true]:n%2?[false,true]:[false,false]}));
+    return {...roundStats(items,0),settings:config,items,pupil:p.id,created:now-(j?0:3_600_000),active:40+5*i,elapsed:55+5*i,key:settingKey(config)};
+  })).sort((a,b)=>b.created-a.created);
+  return {profiles,rounds,progress:[],custom:[],assignments:[{id:"m1",pupil:"1",settings:config,created:now,finished:now},
+    {id:"m2",pupil:"2",settings:config,created:now,finished:null}]};
+}
+async function mutateTeacher(action,payload) {
+  if(user.role==="teacher") {await api(action,payload);await loadTeacher();return;}
+  if(action==="new-pupil") {
+    if(classData.profiles.some(p=>p.name.toLowerCase()===payload.name.trim().toLowerCase())) throw new Error("Der Vorname ist bereits vergeben.");
+    classData.profiles.push({...payload,name:payload.name.trim(),id:uid()});
+  }
+  if(action==="remove-pupil") {
+    classData.profiles=classData.profiles.filter(p=>p.id!==payload.id);
+    for(const key of ["rounds","progress","assignments"]) classData[key]=classData[key].filter(p=>p.pupil!==payload.id);
+  }
+  if(action==="assign") classData.assignments.push(...payload.ids.map(pupil=>({id:uid(),pupil,settings:payload.settings,created:Date.now(),finished:null})));
+  if(action==="new-task") classData.custom.push({...payload,id:uid(),type:payload.type||"Klassenaufgabe",title:payload.title||"Neue Herausforderung",
+    answers:payload.answer.split("|").map(x=>x.trim()),options:[]});
+}
+let teacherSession=null;
+const actions={
+  login:()=>switchTo("login"),
+  "teacher-login":()=>switchTo("teacherLogin"),
+  demo:async()=>{user={role:"demo",name:"Test"};await loadPupil();switchTo("home");},
+  "demo-teacher":()=>{user={role:"demoTeacher"};classData=examples();switchTo("dashboard");},
+  "test-profile":async()=>{
+    teacherSession=user;
+    user={role:user.role==="teacher"?"test":"demoTest",name:"Test"};
+    settings=emptySetup();rankState=null;await loadPupil();switchTo("home");
+  },
+  logout:async()=>{
+    if(teacherSession) {user=teacherSession;teacherSession=null;detailId=null;await loadTeacher();switchTo("dashboard");return;}
+    if(user?.token) await api("logout",{}).catch(()=>{});
+    storage.delete("user");user=null;settings=emptySetup();rankState=null;selected.clear();detailId=null;assignment=null;
+    if(connected) {try{setupNeeded=(await api("status")).setup;}catch{}}
+    switchTo("login");
+  },
+  home:async()=>{if(user.role==="pupil") await loadPupil();settings=emptySetup();assignment=null;switchTo("home");},
+  topic:value=>{settings=emptySetup(value);rankState=null;assignment=null;render();byId("selection").scrollIntoView({block:"nearest"});},
+  start:()=>{if(enough(settings)) startRound(settings);},
+  advance:()=>{if(game?.waiting) nextInRound();},
+  "exit-round":()=>{
+    if(page!=="game"||game.done||!confirm("Runde abbrechen? Diese Runde wird nicht gewertet.")) return;
+    clearInterval(game.ticker);
+    clearTimeout(feedbackTimer);
+    game.done=true;
+    assignment=null;
+    switchTo("home");
+  },
+  reduce:()=>{
+    reduced=!reduced;storage.set("reduced",reduced?"1":"0");document.body.classList.toggle("reduce",reduced);
+    const node=byId("reduce");node.setAttribute("aria-pressed",String(reduced));
+    node.textContent=reduced?"Animationen einschalten":"Animationen ausschalten";
+    if(reduced) {byId("effects").getAnimations({subtree:true}).forEach(anim=>anim.cancel());byId("points").getAnimations().forEach(anim=>anim.cancel());}
+    focusInput();
+  },
+  again:()=>{
+    rankState=last.rank?{key:settingKey(last.settings),data:last.rank}:null;
+    settings=last.settings;
+    if(!roundDurations(settings.level).includes(settings.duration)) {
+      settings={...settings,duration:null};
+      switchTo("home");
+      return;
+    }
+    startRound(settings);
+  },
+  redo:()=>startRound({...last.settings,duration:0},last.items.filter(i=>!i.attempts[0]).map(i=>i.q)),
+  riddle:()=>switchTo("riddle"),
+  result:()=>switchTo("result"),
+  "show-result":revealResult,
+  "retry-save":async()=>{last.failed=false;await saveRound(last);},
+  progress:async()=>{await loadPupil();switchTo("progress");},
+  assigned:id=>{
+    const item=pupilData.assignments.find(a=>a.id===id&&!a.finished);
+    if(item) {settings=item.settings;assignment=item.id;switchTo("home");}
+  },
+  challenge:async()=>{await loadPupil();currentTask=null;switchTo("challenge");},
+  "challenge-new":async()=>{await openTask(pick(pool().filter(t=>!pupilData.progress.some(p=>p.task===t.id))));},
+  "challenge-open":async id=>{await openTask(pool().find(t=>t.id===id));},
+  "challenge-close":()=>{currentTask=null;switchTo("challenge");},
+  "challenge-hint":()=>{challengeHint=!challengeHint;render();},
+  "challenge-way":()=>{challengeWay=true;render();},
+  "check-option":checkTask,
+  refresh:async()=>{await loadTeacher();render();showMessage("Übersicht aktualisiert.");},
+  period:value=>{period=value;render();},
+  detail:id=>{detailId=id;detailMode="";assignSettings=emptySetup();switchTo("dashboard");},
+  assign:async id=>{await mutateTeacher("assign",{ids:[id],settings:assignSettings});render();showMessage("Die Übung wurde zugewiesen.");},
+  "class-link":async()=>{try{await navigator.clipboard.writeText(linkForClass());showMessage("Klassenlink kopiert.");}
+    catch{prompt("Klassenlink zum Kopieren",linkForClass());}},
+  "random-pin":()=>{byId("new-pin").value=randomCode();},
+  "select-all":()=>{selected=new Set(classData.profiles.map(p=>p.id));render();},
+  "select-none":()=>{selected.clear();render();},
+  "remove-pupil":async id=>{
+    const p=classData.profiles.find(p=>p.id===id);
+    if(p&&confirm(`Profil von ${p.name} mit allen Übungsdaten endgültig löschen?`)) {
+      await mutateTeacher("remove-pupil",{id});selected.delete(id);render();showMessage("Profil gelöscht.");
+    }
+  },
+  "login-pdf":pdfCards
+};
+document.addEventListener("click",async event=>{
+  const node=event.target.closest("button[data-action]");
+  if(!node||node.disabled) return;
+  const {action,value}=node.dataset;
+  function restoreChipFocus() {
+    const replacement=[...app.querySelectorAll("button[data-action]")].find(candidate=>
+      candidate.dataset.action===action && candidate.dataset.value===value);
+    replacement?.focus({preventScroll:true});
+  }
+  try {
+    if(action.startsWith("assign-pick-")) {
+      const key=action.slice(12);
+      assignSettings=key==="topic"?emptySetup(value):choiceChange(assignSettings,key,value);
+      render();restoreChipFocus();
+    } else if(action.startsWith("pick-")) {
+      settings=choiceChange(settings,action.slice(5),value);render();restoreChipFocus();
+    } else {
+      await actions[action]?.(value);
+    }
+  } catch(error){showMessage(error.message);}
+});
+document.addEventListener("input",event=>{
+  const input=event.target;
+  if(page==="game" && input.id==="answer" && !game.waiting && !game.done) {
+    markGameAnswer("");
+  } else if(page==="challenge" && input.id==="challenge-answer") {
+    markAnswer(input,"");
+  }
+});
+document.addEventListener("change",event=>{
+  const node=event.target;
+  if(node.matches("[data-select]")) {if(node.checked) selected.add(node.value);else selected.delete(node.value);}
+  if(node.id==="detail-mode") {detailMode=node.value;render();}
+});
+document.addEventListener("submit",async event=>{
+  const form=event.target;
+  const action=form.dataset.form;
+  if(!action) return;
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form));
+  if(action==="answer") {acceptAnswer(data.answer);return;}
+  const submit=form.querySelector('button:not([type="button"])');
+  if(submit) submit.disabled=true;
+  try {
+    if(action==="challenge-answer") await checkTask(data.answer);
+    else if(action==="new-pupil"||action==="new-task") {
+      await mutateTeacher(action,data);render();
+      showMessage(action==="new-pupil"?"Profil erstellt.":"Aufgabe hinzugefügt.");
+    } else {
+      if(action==="pupil-login") data.classKey=classKey();
+      storeUser(await api(action,data));
+      if(user.role==="teacher") {await loadTeacher();switchTo("dashboard");}
+      else {await loadPupil();switchTo("home");}
+    }
+  } catch(error) {formError(form,error);}
+  finally {if(submit) submit.disabled=false;}
+});
+
+async function init() {
+  if(connected) {
+    try {
+      setupNeeded=(await api("status")).setup;
+      const saved=JSON.parse(storage.get("user")||"null");
+      if(saved?.token) {
+        user=saved;
+        if(user.role==="teacher") {await loadTeacher();switchTo("dashboard");return;}
+        if(user.role==="pupil") {await loadPupil();switchTo("home");return;}
+      }
+    } catch(error) {
+      if(user) {storage.delete("user");user=null;}
+      else serviceError="Die Verbindung zur Klassendatenbank fehlt. Die Vorschau läuft mit Testdaten.";
+    }
+  }
+  render();
+}
+void init();
+</script>
+</body>
+</html>
