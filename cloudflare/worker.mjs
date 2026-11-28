@@ -1,3 +1,4 @@
+import {prepareWeekly, weeklyProgress, saveWeeklySettings, recordWeeklyActivity} from "./lang/weekly.mjs";
 import {prepareLearning, vocabularySettings, wordResults, enrichAssignments, saveWord, addAssignments, generateDay, listSchedules, stopSchedule} from "./lang/learning.mjs";
 import {audioResponse} from "./lang/audio.mjs";
 import { italiano, challengeSettings, initializeItaliano } from "./italiano/api.mjs";
@@ -245,6 +246,15 @@ function makeApi(db,env) {
       ]);
       return {rounds,progress:taskProgress,assignments:assigned,custom,wordResults:words};
     }
+    if(req.method==="GET" && route==="weekly-challenge") return weeklyProgress(db,identity);
+    if(req.method==="POST" && route==="weekly-settings" && identity.role==="teacher") {
+      await saveWeeklySettings(db,body,bad);
+      return weeklyProgress(db,identity);
+    }
+    if(req.method==="POST" && route==="weekly-activity" && identity.pupil) {
+      await recordWeeklyActivity(db,identity,body,bad);
+      return {};
+    }
     if((req.method==="GET" && route==="italiano-data") ||
       (req.method==="POST" && ["italiano-start","italiano-answer","italiano-toggle"].includes(route))) {
       return italiano({route,body,identity,query,db,token,bad,retention});
@@ -380,7 +390,10 @@ export default {
     await initializeItaliano(env.DB);
     await prepareLearning(env.DB);
     await generateDay(env.DB);
+    await prepareWeekly(env.DB);
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM weekly_activity WHERE at<=?").bind(Math.floor((now-retention)/1000)),
+      env.DB.prepare("DELETE FROM weekly_activity_totals WHERE minute<?").bind(Math.floor((now-retention)/60000)),
       env.DB.prepare("DELETE FROM vocabulary_attempts WHERE created<=?").bind(now-retention),
       env.DB.prepare("DELETE FROM italiano_runs WHERE created<=?").bind(now-retention),
       env.DB.prepare("DELETE FROM rounds WHERE created<=?").bind(now-retention),
