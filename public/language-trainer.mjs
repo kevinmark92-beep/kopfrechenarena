@@ -302,5 +302,6 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
     render();
     focusAnswer();
   }
-  return {start,assigned,answer,action,clear,grammar,form,activeView,isActive:()=>Boolean(activity)||game.isActive()};
+  return {start,assigned,answer,action,clear,grammar,form,activeView,isActive:()=>Boolean(activity)||game.isActive(),
+    isPractising:()=>Boolean(activity&&item())||game.isPractising()};
 }
