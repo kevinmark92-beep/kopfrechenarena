@@ -1,4 +1,3 @@
-Warning: file was declared with const; use let for reassignable variables.
 export const areas = [
   { id: "verbi", title: "I verbi al presente", hint: "Coniuga i verbi al presente.", hue: "mint", icon: "verb" },
   { id: "esserci", title: "C’è e ci sono", hint: "Completa le frasi al singolare e al plurale.", hue: "blue", icon: "pin" },
