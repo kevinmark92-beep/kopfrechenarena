@@ -1,3 +1,6 @@
+import {prepareLearning, vocabularySettings, wordResults, enrichAssignments, saveWord, addAssignments, generateDay, listSchedules, stopSchedule} from "./lang/learning.mjs";
+import {audioResponse} from "./lang/audio.mjs";
+import { italiano, challengeSettings, initializeItaliano } from "./italiano/api.mjs";
 import html from "../index.html";
 import { Buffer } from "node:buffer";
 import { randomBytes, timingSafeEqual, createHash, createCipheriv, createDecipheriv } from "node:crypto";
@@ -90,7 +93,7 @@ function makeApi(db,env) {
   const areas=["small","large","multiplication","division","addition","subtraction"];
   function validateSettings(s) {
     if(!s || ![...areas,"mix"].includes(s.topic) || !["easy","medium","hard"].includes(s.level)
-        || ![0,30,60,120,180].includes(s.duration) || (s.duration===180 && s.level!=="hard")
+        || ![0,30,60,120,180,300].includes(s.duration) || (s.duration===180 && s.level!=="hard")
         || !Array.isArray(s.rows) || !Array.isArray(s.mix)) bad("Wähle eine vollständige Übung aus.");
     const rows=[...new Set(s.rows)].sort((a,b)=>a-b);
     const mix=areas.filter(key=>s.mix.includes(key));
@@ -149,7 +152,7 @@ function makeApi(db,env) {
     const rows=pupil
       ? await query("SELECT * FROM assignments WHERE pupil=? AND created>? ORDER BY created DESC",pupil,cutoff).all()
       : await query("SELECT * FROM assignments WHERE created>? ORDER BY created DESC",cutoff).all();
-    return rows.results.map(row=>({...row,settings:JSON.parse(row.settings)}));
+    return enrichAssignments(db,rows.results,pupil);
   }
   async function progress(pupil=null) {
     const cutoff=Date.now()-retention;
@@ -229,18 +232,28 @@ function makeApi(db,env) {
     }
     if(req.method==="GET" && route==="teacher") {
       if(identity.role!=="teacher") throw new RequestError(403,"Diese Ansicht ist für die Lehrperson bestimmt.");
-      const [pupilProfiles,rounds,taskProgress,assigned,custom,classKey]=await Promise.all([
-        profiles(),listRounds(),progress(),assignments(),customs(),getConfig("classKey")
+      await prepareLearning(db);
+      const [pupilProfiles,rounds,taskProgress,assigned,custom,classKey,words,schedules]=await Promise.all([
+        profiles(),listRounds(),progress(),assignments(),customs(),getConfig("classKey"),wordResults(db),listSchedules(db)
       ]);
-      return {profiles:pupilProfiles,rounds,progress:taskProgress,assignments:assigned,custom,classKey};
+      return {profiles:pupilProfiles,rounds,progress:taskProgress,assignments:assigned,custom,classKey,wordResults:words,schedules};
     }
     if(req.method==="GET" && route==="pupil" && identity.pupil) {
-      const [rounds,taskProgress,assigned,custom]=await Promise.all([
-        listRounds(identity.pupil),progress(identity.pupil),assignments(identity.pupil),customs()
+      await prepareLearning(db);
+      const [rounds,taskProgress,assigned,custom,words]=await Promise.all([
+        listRounds(identity.pupil),progress(identity.pupil),assignments(identity.pupil),customs(),wordResults(db,identity.pupil)
       ]);
-      return {rounds,progress:taskProgress,assignments:assigned,custom};
+      return {rounds,progress:taskProgress,assignments:assigned,custom,wordResults:words};
+    }
+    if((req.method==="GET" && route==="italiano-data") ||
+      (req.method==="POST" && ["italiano-start","italiano-answer","italiano-toggle"].includes(route))) {
+      return italiano({route,body,identity,query,db,token,bad,retention});
     }
     if(req.method!=="POST") throw new RequestError(404,"Diese Seite gibt es nicht.");
+    if(route==="word-result" && identity.pupil) {
+      await prepareLearning(db);
+      return saveWord(db,identity.pupil,body,bad);
+    }
     if(route==="rank" && identity.pupil) return rankings(validateSettings(body.settings),identity.pupil);
     if(route==="round" && identity.pupil) {
       if(!/^[\w-]{10,70}$/.test(String(body.id))) bad("Ungültige Runde.");
@@ -252,7 +265,7 @@ function makeApi(db,env) {
         if(typeof body.assignment==="string") {
           change.push(query(`UPDATE assignments SET finished=?
             WHERE id=? AND pupil=? AND finished IS NULL AND created>?
-              AND settings=? AND EXISTS (SELECT 1 FROM rounds WHERE pupil=? AND id=? AND data=?)`,
+              AND json_remove(settings,'$.seed','$.assignmentGroup','$.assignmentDue')=? AND EXISTS (SELECT 1 FROM rounds WHERE pupil=? AND id=? AND data=?)`,
             now,body.assignment,identity.pupil,now-retention,JSON.stringify(result.settings),
             identity.pupil,body.id,JSON.stringify(result)));
         }
@@ -287,8 +300,16 @@ function makeApi(db,env) {
       await query("DELETE FROM pupils WHERE id=?",String(body.id||"")).run();
       return {};
     }
+    if(route==="stop-schedule") {
+      await prepareLearning(db);
+      await stopSchedule(db,body.id);
+      return {};
+    }
     if(route==="assign") {
-      const settings=validateSettings(body.settings);
+      await prepareLearning(db);
+      const settings=body.settings?.kind==="vocab"?vocabularySettings(body.settings,bad):
+        body.settings?.subject==="italiano"?challengeSettings(body.settings,bad):validateSettings(body.settings);
+      if(body.challenge===true && !settings.subject) settings.seed=randomBytes(4).readUInt32LE();
       if(settings.level==="hard" && [30,60].includes(settings.duration)) {
         bad("Für knifflige Übungen sind 120 Sekunden, 3 Minuten oder der Modus ohne Zeitdruck verfügbar.");
       }
@@ -297,11 +318,7 @@ function makeApi(db,env) {
       const candidates=JSON.stringify(ids);
       const {count}=await query("SELECT COUNT(*) AS count FROM pupils WHERE id IN (SELECT value FROM json_each(?))",candidates).first();
       if(count!==ids.length) bad("Wähle mindestens ein Kind aus.");
-      const entries=JSON.stringify(ids.map(pupil=>({id:token(),pupil})));
-      await query(`INSERT INTO assignments (id,pupil,created,settings)
-        SELECT json_extract(entry.value,'$.id'),pupils.id,?,?
-        FROM json_each(?) AS entry JOIN pupils ON pupils.id=json_extract(entry.value,'$.pupil')`,
-        Date.now(),JSON.stringify(settings),entries).run();
+      await addAssignments(db,settings,body,ids,bad);
       return {};
     }
     if(route==="new-task") {
@@ -333,6 +350,7 @@ async function registeredKey(db,initialize) {
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
+    if(url.pathname.startsWith("/narration/")) return audioResponse(request,url.pathname);
     if(!url.pathname.startsWith("/api/")) {
       if(!["/","/index.html"].includes(url.pathname)) return new Response("Nicht gefunden",{status:404,headers});
       if(!["GET","HEAD"].includes(request.method)) return new Response(null,{status:405,headers});
@@ -359,7 +377,12 @@ export default {
     const key=await registeredKey(env.DB,true);
     if(!key) return;
     const now=Date.now();
+    await initializeItaliano(env.DB);
+    await prepareLearning(env.DB);
+    await generateDay(env.DB);
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM vocabulary_attempts WHERE created<=?").bind(now-retention),
+      env.DB.prepare("DELETE FROM italiano_runs WHERE created<=?").bind(now-retention),
       env.DB.prepare("DELETE FROM rounds WHERE created<=?").bind(now-retention),
       env.DB.prepare("DELETE FROM progress WHERE updated<=?").bind(now-retention),
       env.DB.prepare("DELETE FROM assignments WHERE created<=?").bind(now-retention),
