@@ -1,3 +1,5 @@
+import {classTimeProgress} from "../../public/pupil-overview.mjs";
+
 const subjects=["math","english","italiano"];
 const zone="Europe/Zurich";
 const day=86400000;
@@ -71,8 +73,9 @@ export async function weeklyProgress(db,identity,now=Date.now()) {
   const completed=[...counts.values()].filter(seconds=>hasGoal(seconds,settings)).length;
   const own=counts.get(identity.pupil)||{};
   return {enabled:settings.enabled,minutes:settings.minutes,prize:settings.prize,
-    ...range,closed:now>=range.end,required,completed,ready:required>0&&completed>=required,
-    ...(teacher?{settings,classSize,children:roster.results.map(child=>({name:child.name,seconds:counts.get(child.id),complete:hasGoal(counts.get(child.id),settings)}))}:
+    ...range,closed:now>=range.end,classSize,required,completed,
+    classProgress:classTimeProgress(settings.minutes,counts.values()),ready:required>0&&completed>=required,
+    ...(teacher?{settings,children:roster.results.map(child=>({name:child.name,seconds:counts.get(child.id),complete:hasGoal(counts.get(child.id),settings)}))}:
       {seconds:own,complete:hasGoal(own,settings)})};
 }
 

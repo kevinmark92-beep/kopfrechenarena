@@ -315,9 +315,6 @@ body[data-subject="italiano"] {--ink:#205c50;--accent:#146d5c;--accent-end:#337c
 fieldset[hidden], [data-challenge-pupils][hidden] {display:none}
 body[data-subject="english"] {--ink:#314b82;--accent:#3b589b;--accent-end:#5269ac;--hero:#e9ecff;--hero-glow:#f5e6ff;--hero-end:#e3f4ff}
 @media(prefers-color-scheme:dark) {body[data-subject="english"]{--ink:#ccdaff;--hero:#313954;--hero-glow:#473a54;--hero-end:#263e54}}
-.challenge-ribbon{background:var(--hero);border:1px solid var(--accent);border-radius:1rem;padding:1rem;margin:0 0 1rem}
-.challenge-ribbon h2{font-size:1.05rem;margin:0}.challenge-ribbon h2 span{margin-left:.3em}
-.challenge-ribbon .row+ .row{margin-top:.25rem}
 .portion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}
 .portion-grid label{display:flex;align-items:center;gap:.25rem}.word-list{padding-left:1rem}.word-list li{margin:.35rem 0}
 .audio-controls{max-width:100%}
@@ -332,14 +329,9 @@ body:is([data-subject="italiano"],[data-subject="english"]) .hero::after {conten
 .language-hero{min-height:0;background:var(--hero);padding:clamp(1rem,3vw,1.65rem);border-radius:1.15rem}
 .language-hero h2{font-size:1.6rem;margin:0}.language-hero p:last-child{margin-bottom:0}
 .language-content details{border-radius:.7rem}.language-content .panel{box-shadow:none}
-.welcome-panel{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:1.25rem;
-  padding:clamp(1.15rem,4vw,2.5rem);border:1px solid var(--line);border-radius:1.5rem;background:var(--hero);margin-bottom:1rem}
-.welcome-panel h1{margin:.12em 0;font-size:clamp(1.85rem,5.5vw,3.4rem);line-height:1.08}
-.welcome-panel p{margin:.35em 0 .7em;max-width:48ch}
 .welcome-next{padding:1rem;border-radius:1rem;background:var(--card);border:1px solid var(--line)}
 .welcome-next h2{font-size:1.12rem;margin:0}
 [data-vocab-words]{max-height:18rem;overflow:auto;padding:.3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.25rem}
-@media(max-width:670px){.welcome-panel{grid-template-columns:1fr}}
 body:has([data-word-game]){overflow:hidden}
 .word-game-launch{border-top:1px solid var(--line);padding-top:.7rem}.word-game-launch h3{margin:.15rem 0 .5rem}
 .word-game-screen{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);color:var(--text);outline:none;
@@ -370,8 +362,7 @@ body:has([data-word-game]){overflow:hidden}
 @media(max-width:650px){.word-game-board,.word-drop-options{grid-template-columns:repeat(2,minmax(0,1fr))}
   .word-drop-track{bottom:9rem}.word-game-card{min-height:3.5rem}.word-drop-field{height:clamp(13rem,48dvh,23rem)}}
 @media(prefers-reduced-motion:reduce){.word-game-card.is-wrong{animation:none}}
-.welcome-all{grid-template-columns:1fr}
-.welcome-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem}
+.welcome-subjects{margin-top:.75rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem}
 .welcome-subjects p{margin:.35rem 0 .6rem}
 [data-vocab-words]{grid-template-columns:1fr}
 [data-word-portion] label{display:inline-flex;align-items:center;margin:.15rem .5rem .15rem 0}
@@ -380,8 +371,34 @@ body:has([data-word-game]){overflow:hidden}
 .weekly-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
 .weekly-subject{display:grid;gap:.35rem;padding:.8rem;background:var(--soft);border-radius:.85rem}
 .weekly-subject progress{display:block;width:100%;height:.8rem;accent-color:var(--accent)}
-.weekly-class{border-top:1px solid var(--line);padding-top:.7rem}
 .weekly-panel [data-form="weekly-settings"]{margin:.8rem 0 0}
+.teacher-heading{padding:.35rem 0}.teacher-heading h1{font-size:clamp(1.7rem,4vw,2.65rem);margin:0}
+.teacher-heading p{margin:0 0 .15rem}.teacher-menu{display:flex;gap:.35rem;flex-wrap:wrap;position:sticky;top:0;
+  z-index:5;padding:.55rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}
+.teacher-insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem}
+.teacher-insight-grid h3,.teacher-summary h2,.teacher-section-heading h2{margin:0}
+.teacher-insight{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .6rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--line)}
+.teacher-insight small{display:block}.teacher-insight details{grid-column:1/-1}.teacher-insight p{margin:.35rem 0}
+.teacher-insight .insight-assign{font-size:.85rem;padding:.45rem .55rem}
+.teacher-row-options{gap:.4rem .8rem}
+
+.pupil-nav[aria-current="page"]{color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.pupil-start{padding:clamp(1.25rem,4vw,2.35rem);border:1px solid var(--line);border-radius:1.4rem;background:linear-gradient(115deg,var(--blue),var(--hero) 55%,var(--hero-glow))}
+.pupil-start h1{margin:0;line-height:1.05}
+.pupil-start p{margin:0}
+.pupil-start .primary{justify-self:start;min-height:3rem;padding-inline:1.35rem}
+.pupil-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
+.pupil-subject{display:grid;text-align:left;justify-items:start;gap:.65rem;min-height:9rem;padding:1.3rem;border-radius:1.25rem;color:var(--ink)}
+.pupil-subject strong{font-size:1.2rem}
+.pupil-subject small{font-size:.9rem;color:inherit}
+.pupil-subject .subject-symbol{font-size:1.65rem}
+.pupil-subject[data-value=math]{background:linear-gradient(145deg,var(--hero),var(--blue))}
+.pupil-subject[data-value=english]{background:linear-gradient(145deg,var(--rose),var(--hero))}
+.pupil-subject[data-value=italiano]{background:linear-gradient(145deg,var(--mint),var(--card))}
+.pupil-assignment{margin-bottom:1rem}
+.weekly-class{padding:.85rem 1rem;background:var(--soft);border-radius:.85rem}
+.weekly-class progress{display:block;width:100%;height:.8rem;accent-color:#3c8068}
+.weekly-panel details .weekly-subjects{margin-top:.75rem}
 </style>
 </head>
 <body>
@@ -689,6 +706,8 @@ const riddles = {
 <script type="module">
 import {createLanguageTrainer,languagePraise} from "./language-trainer.mjs";
 import {languageData} from "./language-data.mjs";
+import {nextPupilPractice,weeklySubjects} from "./pupil-overview.mjs";
+import {mathRecommendations,vocabularyRecommendations} from "./teacher-insights.mjs";
 import {localDate} from "./challenge-schedule.mjs";
 import {createActivityTracker,weeklyPupilPanel,weeklyTeacherPanel} from "./weekly-challenge.mjs";
 "use strict";
@@ -813,17 +832,22 @@ async function selectSubject(value) {
   if(value==="italiano") italianoData=await api("italiano-data");
   subject=value;
   italianoQuiz=null;
-  if(!teacher()) await loadPupil();
+  if(teacher()) {
+    teacherTab="learning";detailId=null;teacherDraft=null;pendingTeacherDraft=null;
+  } else await loadPupil();
   switchTo(teacher()?"dashboard":"home");
 }
 function challengeForm() {
   if(user.role!=="teacher") return "";
   const people=classData.profiles;
   return `<section class="panel stack"><h2>Challenge erstellen</h2>
+    ${teacherDraft?`<div class="notice"><strong>Vorschlag · ${esc(teacherDraft.title)}</strong>
+      <p>Thema und Kinder sind vorausgewählt. Du kannst alles vor dem Zuweisen anpassen.</p></div>`:""}
     <form class="stack" data-form="class-challenge">
       <label>Fach<select name="subject"><option value="math" ${subject==="math"?"selected":""}>Mathematik</option><option value="italiano" ${subject==="italiano"?"selected":""}>Italiano · Unità 3</option><option value="english" ${subject==="english"?"selected":""}>Englisch · Unit 2</option></select></label>
       <fieldset data-math-challenge><legend>Mathematik</legend>
         <label>Thema<select name="topic">${options(Object.entries(topics).filter(([id])=>id!=="mix").map(([id,item])=>[id,item.name]))}</select></label>
+        <div data-math-rows hidden></div>
         <label>Stufe<select name="mathLevel">${options(Object.entries(levels))}</select></label>
         <label>Dauer<select name="duration"><option value="120">2 Minuten</option><option value="300">5 Minuten</option><option value="60">1 Minute</option><option value="30">30 Sekunden</option><option value="180">3 Minuten (knifflig)</option><option value="0">Ohne Zeitdruck</option></select></label>
       </fieldset>
@@ -857,9 +881,9 @@ function challengeForm() {
 }
 function challengeOverview() {
   if(!classData.assignments.length) return "";
-  return `<section class="panel stack"><h2>Aufträge der letzten 14 Tage</h2>
+  return `<details class="panel stack"><summary>Aufträge der letzten 14 Tage</summary>
     ${classData.assignments.map(item=>`<p>${esc(classData.profiles.find(p=>p.id===item.pupil)?.name||"")} ·
-      ${esc(assignmentLabel(item.settings))} · ${item.due?esc(dateLabel(item.created))+" · ":""}${item.finished?"Erledigt":"Offen"}</p>`).join("")}</section>`;
+      ${esc(assignmentLabel(item.settings))} · ${item.due?esc(dateLabel(item.created))+" · ":""}${item.finished?"Erledigt":"Offen"}</p>`).join("")}</details>`;
 }
 function italianoScores() {
   const scores=italianoData.scores;
@@ -873,13 +897,6 @@ function italianoScores() {
   }).join("");
 }
 function italianoPage() {
-  const banner=languageHero("italiano");
-  if(teacher()) return '<div class="stack">'+banner+wordReport()+
-    `<section class="panel stack"><h2>Lernfortschritt</h2>${italianoScores()}</section>
-      <section class="panel stack"><h2>Übungen freigeben</h2>
-      ${italianoData.areas.map(area=>button(esc(area.title)+" · "+(italianoData.active[area.id]?"Ein":"Aus"),
-        "italiano-toggle",area.id,"",`aria-pressed="${italianoData.active[area.id]}"`)).join("")}</section>`+
-    challengeForm()+challengeSchedules()+vocabChallengeResults()+challengeOverview()+"</div>";
   return languagePracticePage("italiano",`
     <div class="spread">${italianoData.areas.filter(area=>italianoData.active[area.id]).map(area=>
       `<details class="panel"><summary>${esc(area.title)}</summary><p>${esc(area.hint)}</p>
@@ -916,20 +933,12 @@ async function startItaliano(data) {
   render();
 }
 
-function challengeRibbon() {
-  if(user?.role!=="pupil" || ["game","finale","result","riddle","challenge"].includes(page) || italianoQuiz || languageTrainer.isActive()) return "";
-  const open=pupilData.assignments.filter(item=>!item.finished);
-  if(!open.length) return "";
-  const today=localDate();
-  const sorted=[...open].sort((a,b)=>Number(b.due===today)-Number(a.due===today)||b.created-a.created);
-  const list=items=>items.map(item=>`<div class="row between"><div><strong>${esc(assignmentLabel(item.settings))}</strong>
-    ${item.due?`<small> · ${item.due===today?"Heute":esc(dateLabel(item.created))}</small>`:""}</div>
-    ${button("Challenge starten","assigned",item.id,"primary")}</div>`).join("");
-  return `<section class="challenge-ribbon stack" aria-labelledby="challenge-heading">
-    <h2 id="challenge-heading">Offene Challenges <span>${open.length}</span></h2>
-    ${list(sorted.slice(0,2))}
-    ${open.length>2?`<details><summary>Weitere Challenges (${open.length-2})</summary>${list(sorted.slice(2))}</details>`:""}
-  </section>`;
+function nextAssignmentNotice() {
+  if(user?.role!=="pupil"||page!=="home"||italianoQuiz||languageTrainer.isActive()) return "";
+  const tasks=pupilData.assignments.filter(item=>!item.finished);
+  if(!tasks.length) return "";
+  return `<div class="notice row between pupil-assignment"><strong>${tasks.length} offene ${tasks.length===1?"Challenge":"Challenges"}</strong>
+    ${button("Aufträge ansehen","progress","","quiet")}</div>`;
 }
 
 function challengeSchedules() {
@@ -945,6 +954,7 @@ let wordReportPupil="";
 function wordReport() {
   const lc=languageData[subject];
   const lookup=new Map(lc.words.map(word=>[word.id,word]));
+  const recommendationsByWord=new Map(vocabularyRecommendations(classData.wordResults,classData.profiles,lc).map(item=>[item.words[0],item]));
   const counts=new Map();
   for(const row of classData.wordResults) {
     if(row.subject!==subject||(wordReportPupil&&wordReportPupil!==row.pupil)) continue;
@@ -958,22 +968,48 @@ function wordReport() {
   return `<section class="panel stack"><h2>Wortschatz · Treffer pro Wort</h2>
     <label>Auswertung für<select id="word-report-pupil">${[["","Ganze Klasse"],...classData.profiles.map(p=>[p.id,p.name])].map(([id,name])=>
       `<option value="${esc(id)}" ${id===wordReportPupil?"selected":""}>${esc(name)}</option>`).join("")}</select></label>
-    ${rows.length?`<div class="overflow"><table><thead><tr><th>Wort</th><th>Portion</th><th>Richtig</th><th>Trefferquote</th></tr></thead>
+    ${rows.length?`<div class="overflow"><table><thead><tr><th>Wort</th><th>Portion</th><th>Richtig</th><th>Trefferquote</th><th>Auftrag</th></tr></thead>
     <tbody>${rows.map(({word,tried,correct})=>`<tr><td>${esc(word.word)}</td><td>${esc(lc.portions[word.portion-1])}</td>
-      <td>${correct} / ${tried}</td><td>${Math.round(100*correct/tried)} %</td></tr>`).join("")}</tbody></table></div>`:
+      <td>${correct} / ${tried}</td><td>${Math.round(100*correct/tried)} %</td>
+      <td>${wordInsight(recommendationsByWord.get(word.id))}</td></tr>`).join("")}</tbody></table></div>`:
     "<p>Sobald Kinder Wörter in einem Quiz beantworten, erscheint hier ihre Trefferquote.</p>"}
   </section>`;
 }
+function wordInsight(item) {
+  if(!item) return "";
+  const children=wordReportPupil?item.children.filter(child=>child.id===wordReportPupil):item.children;
+  return children.length?insightButton({...item,children}):"";
+}
 function englishPage() {
-  if(teacher()) return '<div class="stack">'+languageHero("english")+wordReport()+challengeForm()+
-    challengeSchedules()+vocabChallengeResults()+challengeOverview()+"</div>";
   return languagePracticePage("english",languageTrainer.grammar());
 }
-function pupilWelcome() {
-  const hour=Number(new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+const zurichHour=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour:"2-digit",hourCycle:"h23"});
+const positiveGreetings=["Level-up in Sicht. 🧠","Jede kleine Runde bringt dich weiter. ⚡","Brain online. Los geht’s! 🚀"];
+function nextPracticeCopy({assignment,remaining}) {
+  if(assignment) return "Dein nächster Auftrag · "+assignmentLabel(assignment.settings);
+  if(remaining) return `${remaining.label} · Noch ${durationLabel(remaining.seconds)} fürs Wochenziel`;
+  return "Eine kurze Runde Kopfrechnen wartet auf dich.";
+}
+function pupilStartPage() {
+  const hour=Number(zurichHour.format(new Date()));
+  const greeting=hour<11?"Guten Morgen":hour<14?"Hoi":hour<18?"Guten Nachmittag":"Guten Abend";
+  const today=Number(localDate().slice(-2));
+  return `<div class="stack"><section class="pupil-start stack"><h1>${greeting}, ${esc(user.name)}!</h1>
+    <p>${positiveGreetings[today%positiveGreetings.length]}</p>
+    ${button("Jetzt üben","start-next","","primary")}
+    <p id="pupil-next-copy">${esc(nextPracticeCopy(nextPupilPractice(pupilData.assignments,weeklyState)))}</p>
+  </section>${weeklyPanel()}</div>`;
+}
+function pupilSubjectPage() {
+  const summaries={math:["＋","Kopfrechnen und Knobelaufgaben"],english:["🇬🇧","Wörtli, Grammatik und Spiele"],italiano:["🇮🇹","Wörtli, Grammatik und Spiele"]};
+  return `<div class="stack"><section class="hero"><h1>Was möchtest du üben?</h1></section>
+    <div class="pupil-subjects">${weeklySubjects.map(([key,label])=>button(
+      `<span class="subject-symbol" aria-hidden="true">${summaries[key][0]}</span><strong>${label}</strong><small>${summaries[key][1]}</small>`,
+      "open-subject",key,"pupil-subject")).join("")}</div></div>`;
+}
+
+function pupilLearningTips() {
   const english=subject==="english";
-  const hello=english?(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening"):
-    (hour<11?"Guten Morgen":hour<14?"Hoi":hour<18?"Guten Nachmittag":"Guten Abend");
   const rounds=pupilData.rounds.filter(r=>r.total>0), words=pupilData.wordResults||[];
   const cards=["math","italiano","english"].map(kind=>{
     if(kind==="math") {
@@ -1004,14 +1040,12 @@ function pupilWelcome() {
       : (english?"Your first words will show up here.":"Hier erscheinen deine ersten richtigen Wörtli.");
     return {kind,title:kind==="english"&&english?"English":lc.title,strength,tip:weak[0]&&`«${lookup.get(weak[0].word).word}»`,next:weak.map(w=>w.word).join(",")};
   });
-  return `<section class="welcome-panel welcome-all">
-    <div><p class="eyebrow">${english?"Welcome back":"Herzlich willkommen"}</p><h1>${hello}, ${esc(user.name)}!</h1>
-    <p>${english?"Level up time. Small steps, big brain energy. 🧠":"Zeit fürs Level-up! Dein Gehirn hat heute WLAN. 🧠"}</p></div>
+  return `<details class="panel"><summary>${english?"What I can do and what to practise":"Das kann ich schon und das übe ich noch"}</summary>
     <div class="welcome-subjects">${cards.map(card=>`<div class="welcome-next"><h2>${esc(card.title)}</h2>
        <p><strong>${english?"What’s going well":"Das kannst du schon"}</strong><br>${esc(card.strength)}</p>
        <p><strong>${english?"Keep practising":"Das kannst du noch üben"}</strong><br>${esc(card.tip||(english?"Pick a short practice round.":"Wähle eine kurze Übung."))}</p>
        ${button(english?"Practise now":"Jetzt üben","welcome-practice",[card.kind,card.next].join("|"),"primary")}</div>`).join("")}</div>
-  </section>`;
+  </details>`;
 }
 function vocabChallengeResults() {
   const groups=new Map();
@@ -1059,6 +1093,13 @@ function syncChallengeForm(form) {
     const node=form.querySelector(kind==="italiano-kind"?"[data-italiano-kind]":`[data-${kind}-challenge]`);
     node.hidden=node.disabled=!visible;
   }
+  const topic=form.elements.topic.value, table=form.querySelector("[data-math-rows]");
+  table.hidden=selected!=="math"||!["small","large"].includes(topic);
+  if(!table.hidden&&table.dataset.topic!==topic) {
+    table.dataset.topic=topic;
+    table.innerHTML=`<p><strong>Reihen</strong></p><div class="row teacher-row-options">${rowsFor(topic).map(row=>
+      `<label><input type="checkbox" name="mathRows" value="${row}" checked>${row}</label>`).join("")}</div>`;
+  }
   if(vocabulary) {
     const lc=languageData[selected];
     if(form.dataset.vocabSubject!==selected) {
@@ -1078,25 +1119,37 @@ function syncChallengeForm(form) {
 
 function render() {
   syncWeeklyActivity();
-  document.body.dataset.subject=user?subject:"math";
-  document.querySelector(".wordmark").lastChild.textContent=user?(subject==="math"?" Kopfrechenarena":" "+languageData[subject].title):" Lernplattform 6R";
-  nav.innerHTML= !user||page==="game"||page==="finale"? "":
+  recommendations=[];
+  const pupilOverview=["pupil-start","pupil-subjects","progress"].includes(page);
+  document.body.dataset.subject=user&&!pupilOverview?subject:"math";
+  document.querySelector(".wordmark").lastChild.textContent=user&&!pupilOverview?
+    (subject==="math"?" Kopfrechenarena":" "+languageData[subject].title):" Lernplattform 6R";
+  const navButton=(label,action,current)=>button(label,action,"","quiet pupil-nav",current?'aria-current="page"':"");
+  nav.innerHTML=!user||page==="game"||page==="finale"?"":
     teacher()?button("Abmelden","logout","","quiet"):
-    subject!=="math"?button("Abmelden","logout","","quiet"):
-    button("Üben","home","","quiet")+button("Mein Fortschritt","progress","","quiet")+
+    navButton("Start","pupil-start",page==="pupil-start")+
+    navButton("Üben","pupil-subjects",!pupilOverview||page==="pupil-subjects")+
+    navButton("Mein Fortschritt","progress",page==="progress")+
     button(user.role.endsWith("Test")||user.role==="test"?"Zurück zum Dashboard":"Abmelden","logout","","quiet");
-  if(user?.token && !["game","finale"].includes(page)) {
+  if(user?.token&&teacher()) {
     nav.innerHTML+=`<label for="subject">Fach</label><select id="subject">
-      ${[["math","Mathematik"],["italiano","Italiano"],["english","Englisch"]].map(([id,label])=>`
-        <option value="${id}" ${subject===id?"selected":""}>${label}</option>`).join("")}</select>`;
+      ${weeklySubjects.map(([id,label])=>`<option value="${id}" ${subject===id?"selected":""}>${label}</option>`).join("")}</select>`;
   }
-  const view=user && subject!=="math"?(subject==="italiano"?italianoPage:englishPage):{login:loginPage,teacherLogin:teacherLoginPage,home:homePage,game:gamePage,finale:finalePage,result:resultPage,
-    progress:progressPage,challenge:challengePage,riddle:riddlePage,dashboard:dashboardPage}[page];
+  const views={login:loginPage,teacherLogin:teacherLoginPage,"pupil-start":pupilStartPage,"pupil-subjects":pupilSubjectPage,
+    home:homePage,game:gamePage,finale:finalePage,result:resultPage,progress:progressPage,
+    challenge:challengePage,riddle:riddlePage,dashboard:dashboardPage};
+  const view=user&&!pupilOverview&&subject!=="math"&&page==="home"?
+    (subject==="italiano"?italianoPage:englishPage):views[page];
   app.innerHTML=`<p id="banner" role="status" class="notice" ${banner?"":"hidden"}>${esc(banner)}</p>`+
-    (user&&!teacher()&&page==="home"&&!languageTrainer.isActive()&&!italianoQuiz?pupilWelcome():"")+
-    weeklyPanel()+challengeRibbon()+view();
+    nextAssignmentNotice()+view();
   const challenge=app.querySelector('form[data-form="class-challenge"]');
-  if(challenge) syncChallengeForm(challenge);
+  if(challenge) {
+    syncChallengeForm(challenge);
+    if(pendingTeacherDraft) {
+      applyTeacherDraft(challenge,pendingTeacherDraft);
+      pendingTeacherDraft=null;
+    }
+  }
   if(subject==="math" && page==="home" && enough(settings)) refreshRanks();
 }
 function loginPage() {
@@ -1688,7 +1741,7 @@ function groupItems(rounds) {
   for(const r of rounds) for(const item of r.items) {
     const {q,attempts}=item;
     const label=q.row?`${q.row}er-Reihe`:topics[q.area].name;
-    const group=groups.get(label)||{label,total:0,first:0,tipped:0,missed:0};
+    const group=groups.get(label)||{label,area:q.area,row:q.row,total:0,first:0,tipped:0,missed:0};
     group.total++;group.first+=attempts[0]?1:0;
     group.tipped+=!attempts[0]&&attempts.includes(true)?1:0;
     group.missed+=attempts.includes(true)?0:1;
@@ -1722,7 +1775,9 @@ function roundTable(rounds) {
 function progressPage() {
   const sum=sums(pupilData.rounds), tasks=pupilData.assignments;
   return `<div class="stack"><section class="hero"><h1>Mein Fortschritt</h1></section>
-  <div class="layout"><section class="panel stack"><h2>Trefferquote</h2><div class="stats">
+  ${weeklyPanel()}
+  ${pupilLearningTips()}
+  <div class="layout"><section class="panel stack"><h2>Trefferquote in Mathematik</h2><div class="stats">
     ${stat(sum.rounds,"Runden")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","1. Versuch")}${stat(durationLabel(sum.active),"Aktiv geübt")}</div>
     ${bars(pupilData.rounds)}</section>
   <section class="panel stack"><h2>Meine Aufträge</h2>
@@ -1738,11 +1793,98 @@ function localDay(ms) {
 function visibleRounds() {
   const today=localDay(Date.now());
   const monday=today-((new Date(today).getUTCDay()+6)%7)*86400000;
-  return classData.rounds.filter(r=>period==="week"?localDay(r.created)>=monday:period==="month"?r.created>=Date.now()-30*86400000:true);
+  return classData.rounds.filter(r=>period==="week"?localDay(r.created)>=monday:r.created>=Date.now()-14*86400000);
 }
+const teacherTabs=[
+  ["overview","Übersicht"],["learning","Lernstand"],["assignments","Aufträge"],
+  ["weekly","Wochenziel"],["class","Klasse"],["pool","Aufgabenpool"]
+];
+let teacherTab="overview", teacherDraft=null, pendingTeacherDraft=null;
+let recommendations=[];
+const subjectTitle={math:"Mathematik",italiano:"Italiano",english:"Englisch"};
+
+function insightButton(suggestion) {
+  const index=recommendations.push(suggestion)-1;
+  return button("Übung zuweisen","insight-assign",String(index),"insight-assign");
+}
+function insightRow(suggestion) {
+  const n=suggestion.children.length;
+  return `<div class="teacher-insight">
+    <div><strong>${esc(suggestion.title)}</strong><small>${n} ${n===1?"Kind":"Kinder"}</small></div>
+    ${insightButton(suggestion)}
+    <details><summary>Treffer pro Kind</summary><p>${suggestion.children.map(child=>
+      `${esc(child.name)} (${child.first}/${child.total})`).join(", ")}</p></details>
+  </div>`;
+}
+function teachingOverview() {
+  const today=localDay(Date.now());
+  const monday=today-((new Date(today).getUTCDay()+6)%7)*86400000;
+  const math=mathRecommendations(classData.rounds.filter(r=>localDay(r.created)>=monday),classData.profiles,groupItems);
+  const languages=["english","italiano"].map(kind=>
+    vocabularyRecommendations(classData.wordResults,classData.profiles,languageData[kind]));
+  const open=classData.assignments.filter(item=>!item.finished).length;
+  return `<section class="panel stack teacher-summary"><div class="row between"><h2>Klasse auf einen Blick</h2>
+    ${button("Daten aktualisieren","refresh")}</div>
+    <div class="stats">${stat(classData.profiles.length,"Kinder")}${stat(open,"Offene Aufträge")}
+      ${weeklyState?.enabled?stat(weeklyState.completed+"/"+weeklyState.required,"Wochenziel erreicht"):""}</div></section>
+    <section class="stack"><h2>Häufige Fehler</h2><div class="teacher-insight-grid">${[
+      ["math",math,"Mindestens 10 Versuche in dieser Woche und unter 70 % im ersten Versuch."],
+      ["english",languages[0],"Mindestens zweimal falsch und unter 75 % richtig in den letzten 14 Tagen."],
+      ["italiano",languages[1],"Mindestens zweimal falsch und unter 75 % richtig in den letzten 14 Tagen."]
+    ].map(([kind,items,hint])=>`<section class="panel stack"><h3>${subjectTitle[kind]}</h3>
+      ${items.length?items.slice(0,3).map(insightRow).join(""):"<p>Gerade keine häufigen Fehler auffällig.</p>"}
+      <small>${hint}</small></section>`).join("")}</div></section>`;
+}
+function teacherShell(content) {
+  return `<div class="stack teacher-workspace">
+    <section class="teacher-heading"><p class="eyebrow">Lehrpersonenbereich</p><h1>Klassenübersicht</h1></section>
+    <nav class="teacher-menu" aria-label="Lehrpersonenbereich">${teacherTabs.map(([key,label])=>
+      button(label,"teacher-tab",key,teacherTab===key?"primary":"quiet",teacherTab===key?'aria-current="page"':"")).join("")}</nav>
+    <div class="stack" id="teacher-content">${content}</div>
+  </div>`;
+}
+function openTeacherAssignment(index) {
+  const suggestion=recommendations[Number(index)];
+  if(!suggestion) return;
+  teacherDraft=suggestion;
+  pendingTeacherDraft=suggestion;
+  teacherTab="assignments";detailId=null;
+  switchTo("dashboard");
+  app.querySelector('form[data-form="class-challenge"] select[name="subject"]')?.focus({preventScroll:true});
+}
+function applyTeacherDraft(form,draft) {
+  form.elements.subject.value=draft.subject;
+  if(draft.subject==="italiano") form.elements.italianoKind.value="vocab";
+  if(draft.subject==="math") {
+    form.elements.topic.value=draft.topic;
+    form.elements.mathLevel.value="medium";
+    form.elements.duration.value="0";
+  }
+  form.elements.audience.value="some";
+  syncChallengeForm(form);
+  const chose=(name,values)=>form.querySelectorAll(`input[name="${name}"]`).forEach(box=>{box.checked=values.includes(box.value);});
+  chose("pupils",draft.children.map(pupil=>pupil.id));
+  if(draft.subject==="math") {
+    if(draft.rows.length) chose("mathRows",draft.rows.map(String));
+  } else {
+    chose("vocabPortions",draft.portions.map(String));
+    syncChallengeForm(form);
+    chose("vocabWords",draft.words);
+  }
+}
+
 function dashboardPage() {
   if(!classData) return "<p>Die Übersicht wird geladen …</p>";
-  if(detailId) return detailPage();
+  if(teacherTab==="overview") return teacherShell(teachingOverview());
+  if(teacherTab==="assignments") return teacherShell(challengeForm()+challengeSchedules()+vocabChallengeResults()+challengeOverview());
+  if(teacherTab==="weekly") return teacherShell(weeklyTeacherPanel(weeklyState,esc)||
+    '<p>Das Wochenziel konnte nicht geladen werden.</p>'+button("Daten aktualisieren","refresh"));
+  if(teacherTab==="class") return teacherShell(classManagement());
+  if(teacherTab==="pool") return teacherShell(taskPool());
+  if(subject!=="math") return teacherShell(languageLearningReport());
+  return teacherShell(detailId?detailPage():mathLearningReport());
+}
+function mathLearningReport() {
   const rounds=visibleRounds(), sum=sums(rounds);
   const size=builtin.length+classData.custom.length;
   const people=classData.profiles.map(pupil=>{
@@ -1750,19 +1892,6 @@ function dashboardPage() {
     const extra=classData.progress.filter(p=>p.pupil===pupil.id);
     return {...pupil,stats:sums(r),r,remaining:size-extra.length,solved:extra.filter(p=>p.status==="solved").length};
   });
-  const low=people.filter(pupil=>pupil.remaining<=3);
-  const trouble=new Map();
-  const recent=classData.rounds.filter(r=>localDay(r.created)>=localDay(Date.now())-((new Date(localDay(Date.now())).getUTCDay()+6)%7)*86400000);
-  for(const p of people) {
-    for(const group of groupItems(recent.filter(r=>r.pupil===p.id)).groups) {
-      if(group.total>=10 && group.first/group.total<.7) {
-        const affected=trouble.get(group.label)||[];
-        affected.push(`${p.name} (${group.first}/${group.total})`);
-        trouble.set(group.label,affected);
-      }
-    }
-  }
-  const hardest=[...trouble].sort((a,b)=>b[1].length-a[1].length).slice(0,5);
   const gains=[];
   for(const p of people) {
     const modes=new Map();
@@ -1774,34 +1903,24 @@ function dashboardPage() {
       if(previous && latest.first/latest.total-previous.first/previous.total>=.15) gains.push({p,latest,previous});
     }
   }
-  const taskCount=classData.assignments.length,doneCount=classData.assignments.filter(a=>a.finished).length;
-  return `<div class="stack">
-  <section class="hero"><p class="eyebrow">Lehrpersonenbereich</p><h1>Klassenübersicht</h1>
-    <p>Übungsresultate, Zusatzfortschritt und Aufträge der letzten 14 Tage.</p>
-    <div class="row">${button("Daten aktualisieren","refresh","","primary")}
-    ${button("Klassenlink kopieren","class-link","","",classData.classKey?"":"disabled")}</div></section>
-  ${challengeForm()}${challengeSchedules()}${vocabChallengeResults()}${challengeOverview()}
-  ${low.length?`<section class="panel stack warning"><h2>Es braucht neue Aufgaben fürs Fixierende Kopfrechnen</h2>
-    <p>${esc(low.map(p=>`${p.name} (${p.remaining} neu, ${p.solved} gelöst)`).join(", "))}. Im Pool sind ${size} Aufgaben.</p>
-    <a class="button" href="#new-task">Aufgabe hinzufügen</a></section>`:""}
-  <div class="spread">
-    <section class="panel stack"><h2>Diese Woche schwierig</h2>
-      ${hardest.length?hardest.map(([name,affected])=>`<details><summary>${esc(name)} · ${affected.length} ${affected.length===1?"Kind":"Kinder"}</summary>
-      <p>${esc(affected.join(", "))}</p></details>`).join(""):"<small>Hinweise erscheinen bei mindestens 10 Versuchen im Bereich und unter 70 % im ersten Versuch.</small>"}</section>
+  return `<section class="teacher-section-heading"><h2>Lernstand · Mathematik</h2><small>Für die Sprachen oben das Fach wechseln.</small></section>
     <section class="panel stack"><h2>Fortschritte</h2>${gains.length?gains.slice(0,4).map(({p,latest,previous})=>
       `<p><strong>${esc(p.name)}</strong> · ${previous.first}/${previous.total} → ${latest.first}/${latest.total}<br><small>${esc(formatSettings(latest.settings))}</small></p>`).join(""):
       "<small>Hier erscheinen Verbesserungen ab 15 Prozentpunkten in vergleichbaren Runden.</small>"}</section>
-    <section class="panel stack"><h2>Aufträge</h2><div class="stats">${stat(taskCount-doneCount,"Offen")}${stat(doneCount,"Abgeschlossen")}</div></section>
-  </div>
   <section class="panel stack"><div class="row between"><h2>Übungsleistungen</h2><div class="row">
-    ${[["week","Diese Woche"],["month","Letzte 30 Tage"],["all","Gesamt"]].map(([key,label])=>button(label,"period",key,"chip",`aria-pressed="${period===key}"`)).join("")}</div></div>
+    ${[["week","Diese Woche"],["fortnight","Letzte 14 Tage"]].map(([key,label])=>button(label,"period",key,"chip",`aria-pressed="${period===key}"`)).join("")}</div></div>
     <div class="stats">${stat(sum.rounds,"Runden")}${stat(sum.total,"Aufgaben")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","Im ersten Versuch richtig")}</div>
     ${people.length?`<div class="overflow"><table><thead><tr><th>Vorname</th><th>Letzte Aktivität</th><th>Aktiv geübt</th><th>Runden</th><th>Aufgaben</th><th>Punkte</th><th>1. Versuch</th><th>Zusatz neu</th></tr></thead>
       <tbody>${people.map(p=>`<tr><td>${button(esc(p.name),"detail",p.id)}</td><td>${dateLabel(Math.max(p.stats.last,...classData.progress.filter(x=>x.pupil===p.id).map(x=>x.updated)))}</td>
         <td>${durationLabel(p.stats.active)}</td><td>${p.stats.rounds}</td><td>${p.stats.total}</td><td>${fmt(p.stats.points)}</td>
         <td>${p.stats.total?`${pct(p.stats.first,p.stats.total)} % (${p.stats.first}/${p.stats.total})`:"—"}</td><td>${p.remaining}</td></tr>`).join("")}</tbody></table></div>`:
      "<p>Sobald du Profile anlegst, erscheinen sie hier.</p>"}</section>
-  <div class="layout"><section class="panel stack"><h2>Klasse und Loginkarten</h2>
+`;
+}
+function classManagement() {
+  const people=classData.profiles;
+  return `<section class="panel stack"><div class="row between"><h2>Klasse und Loginkarten</h2>
+    ${button("Klassenlink kopieren","class-link","","",classData.classKey?"":"disabled")}</div>
     <form data-form="new-pupil" class="stack"><div class="spread">
     <label>Vorname<input name="name" required maxlength="50" autocomplete="off"></label>
     <label>Zahlencode<input id="new-pin" name="pin" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" value="${randomCode()}"></label></div>
@@ -1813,7 +1932,14 @@ function dashboardPage() {
       <td>${esc(p.pin)}</td><td>${button("Löschen","remove-pupil",p.id,"danger")}</td></tr>`).join("")}</tbody></table></div>
     <div class="row">${button("Loginkarten als PDF herunterladen","login-pdf","","primary")}</div>
     <small>Mit Auswahl werden die markierten Karten gedruckt. Ohne Auswahl erhältst du die ganze Klasse.</small>`:""}
-  </section><section class="panel stack" id="new-task"><h2>Neue Zusatzaufgabe</h2><p>${size} Aufgaben im Pool.</p>
+  </section>`;
+}
+function taskPool() {
+  const size=builtin.length+classData.custom.length;
+  const low=classData.profiles.filter(pupil=>size-classData.progress.filter(p=>p.pupil===pupil.id).length<=3);
+  return `${low.length?`<section class="panel warning"><h2>Neue Aufgaben nötig</h2>
+    <p>Wenige neue Zusatzaufgaben für ${esc(low.map(pupil=>pupil.name).join(", "))}.</p></section>`:""}
+  <section class="panel stack" id="new-task"><h2>Neue Zusatzaufgabe</h2><p>${size} Aufgaben im Pool.</p>
     <form class="stack" data-form="new-task">
     <label>Titel<input name="title" maxlength="80"></label>
     <label>Bereich<input name="type" maxlength="40" placeholder="z. B. Brüche"></label>
@@ -1822,7 +1948,16 @@ function dashboardPage() {
     <label>Tipp<input name="hint" maxlength="400"></label>
     <label>Lösungsweg<textarea name="way" required maxlength="700" rows="3"></textarea></label>
     <button class="primary">Zum Aufgabenpool hinzufügen</button><p role="alert" class="error-box" hidden></p></form>
-  </section></div></div>`;
+  </section>`;
+}
+function languageLearningReport() {
+  const grammar=subject==="italiano"?
+    `<section class="panel stack"><h2>Grammatikfortschritt</h2>${italianoScores()}</section>
+    <section class="panel stack"><h2>Übungen freigeben</h2>
+      ${italianoData.areas.map(area=>button(esc(area.title)+" · "+(italianoData.active[area.id]?"Ein":"Aus"),
+        "italiano-toggle",area.id,"",`aria-pressed="${italianoData.active[area.id]}"`)).join("")}</section>`:"";
+  return `<section class="teacher-section-heading"><h2>Lernstand · ${esc(subjectTitle[subject])}</h2>
+    <small>Oben kannst du das Fach wechseln.</small></section>${wordReport()}${grammar}`;
 }
 function detailPage() {
   const pupil=classData.profiles.find(p=>p.id===detailId);
@@ -1967,11 +2102,7 @@ const weeklyTracker=createActivityTracker({
 });
 
 function weeklyPanel() {
-  if(user?.role==="teacher"&&page==="dashboard"&&!detailId) return weeklyTeacherPanel(weeklyState,esc);
-  if(user?.role==="pupil"&&["home","progress","result"].includes(page)&&!italianoQuiz&&!languageTrainer.isActive()) {
-    return `<div id="weekly-pupil">${weeklyPupilPanel(weeklyState,esc)}</div>`;
-  }
-  return "";
+  return user?.role==="pupil"?`<div id="weekly-pupil">${weeklyPupilPanel(weeklyState,esc,page==="progress")}</div>`:"";
 }
 function activeWeeklySubject() {
   if(user?.role!=="pupil"||!weeklyState?.enabled||weeklyState.closed||Date.now()>=weeklyState.end||
@@ -1986,7 +2117,9 @@ function applyWeekly(state) {
   weeklyState=state;
   syncWeeklyActivity();
   const panel=byId("weekly-pupil");
-  if(panel) panel.innerHTML=weeklyPupilPanel(state,esc);
+  if(panel) panel.innerHTML=weeklyPupilPanel(state,esc,page==="progress");
+  const next=byId("pupil-next-copy");
+  if(next) next.textContent=nextPracticeCopy(nextPupilPractice(pupilData.assignments,state));
 }
 async function refreshWeekly() {
   if(user?.role!=="pupil"||document.visibilityState!=="visible") return;
@@ -2015,10 +2148,48 @@ setInterval(()=>{
   }
 },1000);
 
+async function openPupilOverview(next) {
+  weeklyTracker.setSubject(null);
+  languageTrainer.clear();italianoQuiz=null;assignment=null;
+  const keyboardFocus=nav.contains(document.activeElement);
+  switchTo(next);
+  if(keyboardFocus) nav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+  await loadPupil();
+  if(page===next) {
+    const current=nav.contains(document.activeElement);
+    render();
+    if(current) nav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+  }
+}
 const actions={
+  "pupil-start":()=>openPupilOverview("pupil-start"),
+  "pupil-subjects":()=>openPupilOverview("pupil-subjects"),
+  "open-subject":value=>selectSubject(value),
+  "start-next":async()=>{
+    const plan=nextPupilPractice(pupilData.assignments,weeklyState);
+    if(plan.assignment) return actions.assigned(plan.assignment.id);
+    await selectSubject(plan.subject);
+    if(plan.subject==="math") {
+      const recent=pupilData.rounds.find(round=>round.total&&round.first<round.total&&round.settings?.topic==="small");
+      settings={...emptySetup("small"),level:"easy",duration:0,rows:recent?.settings.rows?.length?recent.settings.rows:rowsFor("small")};
+      startRound(settings);
+      return;
+    }
+    const words=languageData[subject].words;
+    const weak=(pupilData.wordResults||[]).filter(row=>row.subject===subject&&row.correct<row.total)
+      .sort((a,b)=>a.correct/a.total-b.correct/b.total).map(row=>row.word).filter(id=>words.some(word=>word.id===id));
+    const batch=[...new Set([...weak,...words.map(word=>word.id)])].slice(0,6);
+    languageTrainer.assigned({settings:{subject,words:batch}});
+  },
+  "teacher-tab":key=>{
+    if(!teacherTabs.some(([id])=>id===key)) return;
+    teacherTab=key;detailId=null;teacherDraft=null;pendingTeacherDraft=null;switchTo("dashboard");
+    app.querySelector('[data-action="teacher-tab"][aria-current="page"]')?.focus({preventScroll:true});
+  },
+  "insight-assign":openTeacherAssignment,
   "welcome-practice":async value=>{
     const [kind,next]=value.split("|");
-    if(subject!==kind) await selectSubject(kind);
+    if(subject!==kind||page!=="home") await selectSubject(kind);
     if(next&&kind==="math") {actions.topic(next);return;}
     if(next) {languageTrainer.assigned({settings:{subject,words:next.split(",")}});return;}
     byId(kind==="math"?"math-training":"word-trainer")?.scrollIntoView({block:"start"});
@@ -2045,13 +2216,13 @@ const actions={
   },
   login:()=>switchTo("login"),
   "teacher-login":()=>switchTo("teacherLogin"),
-  demo:async()=>{user={role:"demo",name:"Test"};await loadPupil();switchTo("home");},
+  demo:async()=>{user={role:"demo",name:"Test"};await loadPupil();switchTo("pupil-start");},
   "demo-teacher":()=>{user={role:"demoTeacher"};classData=examples();switchTo("dashboard");},
   "test-profile":async()=>{
     subject="math";
     teacherSession=user;
     user={role:user.role==="teacher"?"test":"demoTest",name:"Test"};
-    settings=emptySetup();rankState=null;await loadPupil();switchTo("home");
+    settings=emptySetup();rankState=null;await loadPupil();switchTo("pupil-start");
   },
   logout:async()=>{
     weeklyTracker.setSubject(null);
@@ -2059,6 +2230,7 @@ const actions={
     weeklyTracker.reset();
     weeklyState=null;
     languageTrainer.clear();
+    teacherTab="overview";teacherDraft=null;pendingTeacherDraft=null;
     subject="math";italianoQuiz=null;
     if(teacherSession) {user=teacherSession;teacherSession=null;detailId=null;await loadTeacher();switchTo("dashboard");return;}
     if(user?.token) await api("logout",{}).catch(()=>{});
@@ -2100,23 +2272,23 @@ const actions={
   result:()=>switchTo("result"),
   "show-result":revealResult,
   "retry-save":async()=>{last.failed=false;await saveRound(last);},
-  progress:async()=>{await loadPupil();switchTo("progress");},
+  progress:()=>openPupilOverview("progress"),
   assigned:async id=>{
     const item=pupilData.assignments.find(a=>a.id===id&&!a.finished);
     if(item?.settings.words?.length) {
-      if(subject!==item.settings.subject) await selectSubject(item.settings.subject);
+      if(subject!==item.settings.subject||page!=="home") await selectSubject(item.settings.subject);
       languageTrainer.assigned(item);
       return;
     }
     if(item?.settings.subject==="italiano") {
-      if(subject!=="italiano") await selectSubject("italiano");
+      if(subject!=="italiano"||page!=="home") await selectSubject("italiano");
       await startItaliano({assignment:id});
       return;
     }
     if(item) {
-      if(subject!=="math") await selectSubject("math");
+      if(subject!=="math"||page!=="home") await selectSubject("math");
       settings=item.settings;assignment=item.id;
-      if(item.settings.seed!==undefined) startRound(settings);
+      if(enough(settings)) startRound(settings);
       else switchTo("home");
     }
   },
@@ -2241,8 +2413,9 @@ document.addEventListener("submit",async event=>{
         ? {subject:data.subject,kind:"vocab",portions:new FormData(form).getAll("vocabPortions").map(Number),words:new FormData(form).getAll("vocabWords")}
         : data.subject==="italiano"?{subject:data.subject,area:data.area,level:Number(data.level),group:data.group}
         : {topic:data.topic,level:data.mathLevel,duration:Number(data.duration),
-          rows:["small","large"].includes(data.topic)?rowsFor(data.topic):[],mix:[]};
+          rows:["small","large"].includes(data.topic)?new FormData(form).getAll("mathRows").map(Number):[],mix:[]};
       await mutateTeacher("assign",{ids,settings:config,challenge:true,repeat:data.repeat,through:data.through,all:data.audience==="all"});
+      teacherDraft=null;pendingTeacherDraft=null;
       render();showMessage(data.repeat!=="once"?"Wiederkehrende Challenge eingeplant.":`Challenge für ${ids.length} ${ids.length===1?"Kind":"Kinder"} erstellt.`);
     } else if(action==="italiano-start") {
       await startItaliano({area:data.area,level:Number(data.level),group:data.group||"tutti"});
@@ -2258,7 +2431,7 @@ document.addEventListener("submit",async event=>{
       if(action==="pupil-login") data.classKey=classKey();
       storeUser(await api(action,data));
       if(user.role==="teacher") {await loadTeacher();switchTo("dashboard");}
-      else {await loadPupil();switchTo("home");}
+      else {await loadPupil();switchTo("pupil-start");}
     }
   } catch(error) {formError(form,error);}
   finally {if(submit) submit.disabled=false;}
@@ -2272,7 +2445,7 @@ async function init() {
       if(saved?.token) {
         user=saved;
         if(user.role==="teacher") {await loadTeacher();switchTo("dashboard");return;}
-        if(user.role==="pupil") {await loadPupil();switchTo("home");return;}
+        if(user.role==="pupil") {await loadPupil();switchTo("pupil-start");return;}
       }
     } catch(error) {
       if(user) {storage.delete("user");user=null;}

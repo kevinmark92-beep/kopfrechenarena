@@ -1,22 +1,46 @@
-const subjects=[["math","Mathematik"],["english","Englisch"],["italiano","Italiano"]];
+import {weeklyRemaining,weeklySubjects as subjects} from "./pupil-overview.mjs";
 const days=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
 const dateLabel=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 const timeText=seconds=>`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
 
-export function weeklyPupilPanel(state,esc) {
+const minutesLabel=new Intl.NumberFormat("de-CH",{maximumFractionDigits:1});
+const percentage=({done,total})=>total?Math.floor(100*done/total):0;
+
+function classBar(state) {
+  const progress=state.classProgress;
+  return `<div class="weekly-class stack">
+    ${progress?.total?`<div class="row between"><strong>Gesamtstand der Klasse</strong><strong>${percentage(progress)} %</strong></div>
+    <progress aria-label="Gesamtstand der Klasse" max="${progress.total}" value="${progress.done}"></progress>
+    <p>${minutesLabel.format(progress.done/60)} von ${minutesLabel.format(progress.total/60)} Zielminuten</p>`:""}
+    <p><strong>${state.completed} von ${state.classSize??state.required} Kindern</strong> haben alle drei Fachziele erreicht.</p>
+    ${state.required!==(state.classSize??state.required)?`<small>Für das Klassenziel müssen ${state.required} Kinder alle drei Fachziele erreichen.</small>`:""}
+  </div>`;
+}
+
+function subjectBars(values,labelPrefix) {
+  return `<div class="weekly-subjects">${subjects.map(([key,label])=>{
+    const {done,total}=values[key];
+    return `<div class="weekly-subject"><strong>${label}</strong>
+      <progress aria-label="${labelPrefix} ${label}" max="${total||1}" value="${Math.min(done,total)}"></progress>
+      <span><strong>${timeText(done)} / ${timeText(total)}</strong> min</span>
+      <small>${total&&done>=total?"Geschafft ✓":`Noch ${timeText(total-done)} min`}</small></div>`;
+  }).join("")}</div>`;
+}
+
+export function weeklyPupilPanel(state,esc,detailed=false) {
   if(!state?.enabled) return "";
   const description=state.closed?"Frist abgelaufen":"Bis "+dateLabel.format(state.end);
+  const remaining=weeklyRemaining(state);
+  const personal=Object.fromEntries(subjects.map(([key])=>{
+    const total=state.minutes[key]*60;
+    return [key,{total,done:state.seconds?.[key]||0}];
+  }));
   return `<section class="panel stack weekly-panel" aria-labelledby="weekly-title">
     <div class="row between"><h2 id="weekly-title">Wochenziel der 6R</h2><small>${esc(description)}</small></div>
-    <div class="weekly-subjects">${subjects.map(([key,label])=>{
-      const total=state.minutes[key]*60, elapsed=state.seconds[key]||0, remaining=Math.max(0,total-elapsed);
-      return `<div class="weekly-subject"><strong>${label}</strong>
-        <progress aria-label="Wochenziel ${label}" max="${total}" value="${Math.min(elapsed,total)}"></progress>
-        <span><strong>${timeText(elapsed)} / ${timeText(total)}</strong> min</span>
-        <small>${remaining?`Noch ${timeText(remaining)} min`:"Geschafft ✓"}</small></div>`;
-    }).join("")}</div>
-    <div class="row between weekly-class"><p><strong>${state.completed} / ${state.required} Kinder</strong> haben alle drei Ziele erreicht.</p>
-      ${state.complete?`<strong class="language-reaction">🌟 Persönliches Ziel erreicht!</strong>`:""}</div>
+    ${state.complete?`<strong class="language-reaction">🌟 Persönliches Ziel erreicht!</strong>`:
+      `<p><strong>${state.closed?"Dir fehlten":"Dir fehlen noch"}</strong> ${remaining.map(({label,seconds})=>`${label} ${timeText(seconds)} min`).join(" · ")}</p>`}
+    ${detailed?subjectBars(personal,"Dein Wochenziel"):""}
+    ${classBar(state)}
     ${state.prize?`<p><strong>Klassenpreis</strong> · ${esc(state.prize)}</p>`:""}
     ${state.ready?`<p class="language-reaction">🎉 GG, 6R! Ihr habt das Klassenziel geknackt!</p>`:""}
     ${state.closed&&!state.ready?`<p>Am Montag startet die nächste Woche.</p>`:""}
@@ -29,8 +53,10 @@ export function weeklyTeacherPanel(state,esc) {
   return `<section class="panel stack weekly-panel" aria-labelledby="teacher-weekly-title">
     <div class="row between"><h2 id="teacher-weekly-title">Wochenziel der Klasse</h2><small>${settings.enabled?
       (state.closed?"Frist abgelaufen":"Aktiv bis "+esc(dateLabel.format(state.end))):"Ausgeschaltet"}</small></div>
-    <p><strong>${state.completed} / ${state.required} Kinder</strong> haben alle Fachziele erreicht.
-      ${state.ready?" 🎉":""}</p>
+    ${classBar(state)}
+    ${state.ready?"<p>🎉 Klassenziel erreicht!</p>":""}
+    ${state.classProgress?.total?`<details><summary>Klassenstand nach Fach</summary>
+      ${subjectBars(state.classProgress.subjects,"Klassenstand")}</details>`:""}
     <details><summary>Einstellungen</summary>
       <form data-form="weekly-settings" class="stack">
         <label><input name="enabled" type="checkbox" ${settings.enabled?"checked":""}> Wochenziel anzeigen und Zeit erfassen</label>
