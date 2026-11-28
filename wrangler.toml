@@ -4,10 +4,11 @@ compatibility_date = "2026-11-26"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
+keep_vars = true
 
 [[rules]]
 type = "Text"
-globs = ["**/*.html"]
+globs = ["**/*.html", "**/*.b64"]
 fallthrough = true
 
 [[d1_databases]]
@@ -17,3 +18,6 @@ database_id = "fa652a58-af92-4cb6-bf58-133e3530b46b"
 
 [triggers]
 crons = ["17 * * * *"]
+
+[assets]
+directory = "./public"
