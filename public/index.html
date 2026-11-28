@@ -375,6 +375,13 @@ body:has([data-word-game]){overflow:hidden}
 .welcome-subjects p{margin:.35rem 0 .6rem}
 [data-vocab-words]{grid-template-columns:1fr}
 [data-word-portion] label{display:inline-flex;align-items:center;margin:.15rem .5rem .15rem 0}
+.weekly-panel{margin:.2rem 0 1rem;background:var(--card)}
+.weekly-panel h2,.weekly-panel p{margin:0}
+.weekly-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
+.weekly-subject{display:grid;gap:.35rem;padding:.8rem;background:var(--soft);border-radius:.85rem}
+.weekly-subject progress{display:block;width:100%;height:.8rem;accent-color:var(--accent)}
+.weekly-class{border-top:1px solid var(--line);padding-top:.7rem}
+.weekly-panel [data-form="weekly-settings"]{margin:.8rem 0 0}
 </style>
 </head>
 <body>
@@ -683,6 +690,7 @@ const riddles = {
 import {createLanguageTrainer,languagePraise} from "./language-trainer.mjs";
 import {languageData} from "./language-data.mjs";
 import {localDate} from "./challenge-schedule.mjs";
+import {createActivityTracker,weeklyPupilPanel,weeklyTeacherPanel} from "./weekly-challenge.mjs";
 "use strict";
 const app=document.querySelector("#app"),nav=document.querySelector("#nav");
 const byId=id=>document.getElementById(id);
@@ -737,20 +745,20 @@ function enough(s) {
     (!["small","large"].includes(s.topic)||s.rows.length) && (s.topic!=="mix"||s.mix.length>=2));
 }
 
-async function api(path,body) {
+async function api(path,body,options={}) {
   const headers={};
   if(body!==undefined) headers["Content-Type"]="application/json";
   if(user?.token) headers.Authorization="Bearer "+user.token;
   let response;
   try {
     response=await fetch(apiBase+"/api/"+path,{method:body===undefined?"GET":"POST",headers,
-      body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(10000)});
+      body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",keepalive:Boolean(options.keepalive),signal:AbortSignal.timeout(10000)});
   } catch {throw new Error("Die Datenverbindung ist gerade nicht verfügbar.");}
   const data=await response.json().catch(()=>null);
   if(!data || !response.ok) throw new Error(data?.error||"Die Datenverbindung ist gerade nicht verfügbar.");
   return data;
 }
-function storeUser(value) {user=value;storage.set("user",JSON.stringify(value));}
+function storeUser(value) {weeklyTracker.reset();weeklyState=null;user=value;storage.set("user",JSON.stringify(value));}
 function formError(form,error) {
   const node=form.querySelector("[role=alert]");
   if(node) {node.textContent=error.message;node.hidden=false;}
@@ -766,11 +774,20 @@ function switchTo(next) {
   window.scrollTo(0,0);
 }
 async function loadPupil() {
-  pupilData=practice()?{rounds:testRounds,progress:testProgress,assignments:[],custom:classData?.custom||[]}:
-    await api("pupil");
+  if(practice()) {
+    pupilData={rounds:testRounds,progress:testProgress,assignments:[],custom:classData?.custom||[]};
+    return;
+  }
+  const token=user?.token;
+  const [pupil,week]=await Promise.all([api("pupil"),api("weekly-challenge").catch(()=>null)]);
+  if(user?.token!==token) return;
+  pupilData=pupil;
+  if(week) applyWeekly(week);
 }
 async function loadTeacher() {
-  if(user.role==="teacher") [classData,italianoData]=await Promise.all([api("teacher"),api("italiano-data")]);
+  if(user.role==="teacher") [classData,italianoData,weeklyState]=await Promise.all([
+    api("teacher"),api("italiano-data"),api("weekly-challenge").catch(()=>null)
+  ]);
 }
 let italianoData=null;
 let italianoQuiz=null;
@@ -1060,6 +1077,7 @@ function syncChallengeForm(form) {
 }
 
 function render() {
+  syncWeeklyActivity();
   document.body.dataset.subject=user?subject:"math";
   document.querySelector(".wordmark").lastChild.textContent=user?(subject==="math"?" Kopfrechenarena":" "+languageData[subject].title):" Lernplattform 6R";
   nav.innerHTML= !user||page==="game"||page==="finale"? "":
@@ -1075,7 +1093,8 @@ function render() {
   const view=user && subject!=="math"?(subject==="italiano"?italianoPage:englishPage):{login:loginPage,teacherLogin:teacherLoginPage,home:homePage,game:gamePage,finale:finalePage,result:resultPage,
     progress:progressPage,challenge:challengePage,riddle:riddlePage,dashboard:dashboardPage}[page];
   app.innerHTML=`<p id="banner" role="status" class="notice" ${banner?"":"hidden"}>${esc(banner)}</p>`+
-    (user&&!teacher()&&page==="home"&&!languageTrainer.isActive()&&!italianoQuiz?pupilWelcome():"")+challengeRibbon()+view();
+    (user&&!teacher()&&page==="home"&&!languageTrainer.isActive()&&!italianoQuiz?pupilWelcome():"")+
+    weeklyPanel()+challengeRibbon()+view();
   const challenge=app.querySelector('form[data-form="class-challenge"]');
   if(challenge) syncChallengeForm(challenge);
   if(subject==="math" && page==="home" && enough(settings)) refreshRanks();
@@ -1936,6 +1955,66 @@ const languageTrainer=createLanguageTrainer({
   button,esc,render,api,showMessage,
   focusAnswer:()=>app.querySelector('form[data-form="language-answer"] input[name="answer"]')?.focus({preventScroll:true})
 });
+let weeklyState=null, weeklyFocused=document.hasFocus(), nextWeeklyCheck=0;
+const weeklyTracker=createActivityTracker({
+  send:async slices=>{
+    const token=user?.token;
+    await api("weekly-activity",{slices},{keepalive:true});
+    const state=token===user?.token&&byId("weekly-pupil")?await api("weekly-challenge").catch(()=>null):null;
+    return {token,state};
+  },
+  update:({token,state})=>{if(state&&user?.role==="pupil"&&user.token===token) applyWeekly(state);}
+});
+
+function weeklyPanel() {
+  if(user?.role==="teacher"&&page==="dashboard"&&!detailId) return weeklyTeacherPanel(weeklyState,esc);
+  if(user?.role==="pupil"&&["home","progress","result"].includes(page)&&!italianoQuiz&&!languageTrainer.isActive()) {
+    return `<div id="weekly-pupil">${weeklyPupilPanel(weeklyState,esc)}</div>`;
+  }
+  return "";
+}
+function activeWeeklySubject() {
+  if(user?.role!=="pupil"||!weeklyState?.enabled||weeklyState.closed||Date.now()>=weeklyState.end||
+     document.visibilityState!=="visible"||!weeklyFocused) return null;
+  if(subject==="math") {
+    return (page==="game"&&game&&!game.done)||["challenge","riddle"].includes(page)?"math":null;
+  }
+  return languageTrainer.isPractising()||(subject==="italiano"&&italianoQuiz?.question)?subject:null;
+}
+function syncWeeklyActivity() {weeklyTracker.setSubject(activeWeeklySubject());}
+function applyWeekly(state) {
+  weeklyState=state;
+  syncWeeklyActivity();
+  const panel=byId("weekly-pupil");
+  if(panel) panel.innerHTML=weeklyPupilPanel(state,esc);
+}
+async function refreshWeekly() {
+  if(user?.role!=="pupil"||document.visibilityState!=="visible") return;
+  const token=user.token;
+  const state=await api("weekly-challenge").catch(()=>null);
+  if(state&&user?.token===token) applyWeekly(state);
+}
+for(const type of ["pointerdown","keydown","input"]) document.addEventListener(type,event=>{
+  if(event.isTrusted) weeklyTracker.interact();
+},{capture:true,passive:true});
+window.addEventListener("blur",()=>{weeklyFocused=false;syncWeeklyActivity();});
+window.addEventListener("focus",()=>{weeklyFocused=true;syncWeeklyActivity();void refreshWeekly();});
+document.addEventListener("visibilitychange",()=>{
+  weeklyFocused=document.hasFocus();
+  syncWeeklyActivity();
+  if(document.visibilityState==="visible") void refreshWeekly();
+});
+window.addEventListener("pagehide",()=>{weeklyTracker.setSubject(null);void weeklyTracker.flush();});
+setInterval(()=>{
+  syncWeeklyActivity();
+  weeklyTracker.tick();
+  const now=Date.now();
+  if(now>=nextWeeklyCheck&&(now>=weeklyState?.nextStart||(!weeklyState?.closed&&now>=weeklyState?.end))) {
+    nextWeeklyCheck=now+60000;
+    void refreshWeekly();
+  }
+},1000);
+
 const actions={
   "welcome-practice":async value=>{
     const [kind,next]=value.split("|");
@@ -1975,6 +2054,10 @@ const actions={
     settings=emptySetup();rankState=null;await loadPupil();switchTo("home");
   },
   logout:async()=>{
+    weeklyTracker.setSubject(null);
+    await weeklyTracker.flush();
+    weeklyTracker.reset();
+    weeklyState=null;
     languageTrainer.clear();
     subject="math";italianoQuiz=null;
     if(teacherSession) {user=teacherSession;teacherSession=null;detailId=null;await loadTeacher();switchTo("dashboard");return;}
@@ -2139,7 +2222,14 @@ document.addEventListener("submit",async event=>{
   const submit=form.querySelector('button:not([type="button"])');
   if(submit) submit.disabled=true;
   try {
-    if(action==="language-start") {
+    if(action==="weekly-settings") {
+      weeklyState=await api("weekly-settings",{
+        enabled:data.enabled==="on",
+        minutes:{math:Number(data.math),english:Number(data.english),italiano:Number(data.italiano)},
+        endDay:Number(data.endDay),endTime:data.endTime,required:data.required?Number(data.required):null,prize:data.prize
+      });
+      render();showMessage("Wochenziel gespeichert.");
+    } else if(action==="language-start") {
       const fields=new FormData(form);
       if(event.submitter?.dataset.game) fields.set("mode",event.submitter.dataset.game);
       languageTrainer.start(subject,fields);
