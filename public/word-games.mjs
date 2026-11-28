@@ -178,5 +178,6 @@ export function createWordGames({esc,button,render,api,showMessage,shuffle,speak
       overlay()?.querySelector('button[data-action="language-game-pause"]')?.focus();
     }
   }
-  return {start,clear,action,view,isActive:()=>Boolean(game)};
+  return {start,clear,action,view,isActive:()=>Boolean(game),
+    isPractising:()=>Boolean(game&&!game.done&&(game.mode===memoryMode||(!game.result&&game.pausedAt===null)))};
 }
