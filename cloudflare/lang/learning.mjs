@@ -1,3 +1,4 @@
+import {initializeItaliano} from "../italiano/api.mjs";
 import { languageData } from "../../public/language-data.mjs";
 import { checkLanguageAnswer } from "../../public/answer-variants.mjs";
 
@@ -72,12 +73,23 @@ export async function enrichAssignments(db,rows,pupil) {
     if(!answers.has(row.assignment)) answers.set(row.assignment,{});
     answers.get(row.assignment)[row.word]=row.correct===1;
   }
-  return rows.map(row=>{
-    const settings=JSON.parse(row.settings);
+  const withSettings=rows.map(row=>({...row,settings:JSON.parse(row.settings)}));
+  const grammarResults=new Map();
+  if(withSettings.some(row=>row.settings.subject==="italiano"&&!row.settings.words)) {
+    await initializeItaliano(db);
+    const {results}=await sql(db,`SELECT r.assignment, COUNT(a.position) AS attempted,
+      COALESCE(SUM(a.correct),0) AS correct, json_array_length(r.questions) AS total
+      FROM italiano_runs r LEFT JOIN italiano_answers a ON a.run=r.id
+      WHERE r.assignment IS NOT NULL AND r.created>? AND (? IS NULL OR r.pupil=?)
+      GROUP BY r.id`,Date.now()-retention,pupil??null,pupil??null).all();
+    for(const {assignment,...result} of results) grammarResults.set(assignment,result);
+  }
+  return withSettings.map(row=>{
+    const settings=row.settings;
     const {assignmentGroup,assignmentDue,...training}=settings;
     const wordAnswers=answers.get(row.id)||{};
     return {...row,settings:training,group:assignmentGroup,due:assignmentDue,
-      attempted:Object.keys(wordAnswers),wordAnswers};
+      attempted:Object.keys(wordAnswers),wordAnswers,result:grammarResults.get(row.id)};
   });
 }
 export async function saveWord(db,pupil,body,bad) {
@@ -103,13 +115,15 @@ export async function saveWord(db,pupil,body,bad) {
   await db.batch(statements);
   return {correct};
 }
-async function insertAssignments(db,group,settings,ids,created,due=null) {
+async function insertAssignments(db,group,settings,ids,created,due=null,schedule=null) {
   const stored={...settings,assignmentGroup:group};
   if(due) stored.assignmentDue=due;
   await sql(db,`INSERT OR IGNORE INTO assignments (id,pupil,created,settings)
     SELECT ? || ':' || pupils.id,pupils.id,?,? FROM pupils
-    WHERE ? IS NULL OR pupils.id IN (SELECT value FROM json_each(?))`,
-    group,created,JSON.stringify(stored),ids,ids).run();
+    WHERE (? IS NULL OR pupils.id IN (SELECT value FROM json_each(?)))
+      AND (? IS NULL OR EXISTS (SELECT 1 FROM challenge_schedules
+        WHERE id=? AND active=1 AND start<=? AND (through IS NULL OR through>=?)))`,
+    group,created,JSON.stringify(stored),ids,ids,schedule,schedule,due,due).run();
 }
 export async function addAssignments(db,settings,body,ids,bad) {
   const now=Date.now();
@@ -134,7 +148,7 @@ export async function generateDay(db,day=dateKey(Date.now()),now=Date.now()) {
     const group=row.id+":"+day;
     const settings=JSON.parse(row.settings);
     if(!settings.subject) settings.seed=[...group].reduce((value,char)=>(Math.imul(31,value)+char.charCodeAt(0))>>>0,0);
-    await insertAssignments(db,group,settings,row.members,now,day);
+    await insertAssignments(db,group,settings,row.members,now,day,row.id);
   }
 }
 export async function listSchedules(db) {
@@ -144,4 +158,20 @@ export async function listSchedules(db) {
 }
 export async function stopSchedule(db,id) {
   await sql(db,"UPDATE challenge_schedules SET active=0 WHERE id=?",String(id||"")).run();
+}
+
+export async function clearAssignments(db,stopSchedules,now=Date.now()) {
+  await prepareLearning(db);
+  await initializeItaliano(db);
+  const today=dateKey(now);
+  const tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10);
+  const scheduleUpdate=stopSchedules
+    ? sql(db,"UPDATE challenge_schedules SET active=0 WHERE active=1")
+    : sql(db,"UPDATE challenge_schedules SET start=? WHERE active=1 AND start<=?",tomorrow,today);
+  await db.batch([
+    scheduleUpdate,
+    sql(db,"UPDATE vocabulary_attempts SET assignment=NULL WHERE assignment IS NOT NULL"),
+    sql(db,"UPDATE italiano_runs SET assignment=NULL WHERE assignment IS NOT NULL"),
+    sql(db,"DELETE FROM assignments")
+  ]);
 }

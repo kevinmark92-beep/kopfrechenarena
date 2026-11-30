@@ -1,3 +1,4 @@
+import {startTestItaliano,answerTestItaliano} from "./test-mode.mjs";
 import { normalizeAnswer } from "../../public/language-data.mjs";
 import { areas, levels, verbGroups, theory, conjugation } from "./curriculum.mjs";
 import { acceptsAnswer, publicQuestion, questionPool, questionsById, shuffled } from "./questions.mjs";
@@ -16,6 +17,7 @@ export async function initializeItaliano(db) {
   ]);
 }
 export async function italiano({route, body, identity, query, db, token, bad, retention}) {
+  if (route==="italiano-test-answer") return answerTestItaliano(body,bad);
   await initializeItaliano(db);
   const cutoff = Date.now() - retention;
   const saved = await query("SELECT * FROM italiano_settings").all();
@@ -48,6 +50,7 @@ export async function italiano({route, body, identity, query, db, token, bad, re
     await query("INSERT OR REPLACE INTO italiano_settings VALUES (?,?)",body.area,Number(body.enabled)).run();
     return {};
   }
+  if (route==="italiano-test-start") return startTestItaliano(body,active,bad);
   if (!identity.pupil) bad("Diese Übung benötigt ein Kinderkonto.");
   if (route === "italiano-start") {
     const assignment = body.assignment ? await query(

@@ -34,3 +34,40 @@ export function nextPupilPractice(assignments, week, now=Date.now()) {
     ? weeklyRemaining(week).sort((a,b)=>b.seconds-a.seconds)[0] : null;
   return {subject:remaining?.key||"math",remaining};
 }
+
+const zurichHour=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour:"2-digit",hourCycle:"h23"});
+export function pupilGreeting(now=Date.now()) {
+  const hour=Number(zurichHour.formatToParts(now).find(part=>part.type==="hour").value);
+  if(hour<11) return "Guten Morgen";
+  if(hour<14) return "Hallo";
+  if(hour<18) return "Guten Nachmittag";
+  return "Guten Abend";
+}
+
+const motivations=[
+  "Brain online. Jetzt wird gelevelt. 🧠",
+  "Heute reicht ein kleiner Move. Morgen merkst du den Unterschied. ⚡",
+  "Noch nicht gecheckt? Dein Gehirn lädt gerade das Update. 🔄",
+  "Der erste Versuch ist Warm-up. Gib dir noch einen. 🔥",
+  "Fehler entdeckt? Starker Move. Jetzt weisst du, was du üben kannst. 🎯",
+  "Gönn deinem Gehirn eine Runde. Das nächste Level wartet. 🚀",
+  "Kurz üben, kurz stolz sein. Verdient. ✨",
+  "Endgegner gefunden? Erst mal eine Mini-Runde zum Aufwärmen. 🎮",
+  "Du hast geübt, obwohl du keinen Bock hattest? Respekt. 🙌",
+  "Ein Wörtli mehr als gestern? Das ist schon ein Level-up. 📈",
+  "Wenn’s klemmt, geh einen Schritt zurück. Auch Profis machen das. 🧩",
+  "Dein Gehirn kann mehr, als es dir am Montagmorgen erzählt. 😎",
+  "Gib dir fünf Minuten. Danach entscheidest du, ob du weitermachst. ⏱️",
+  "Heute mal das üben, was du sonst wegklickst? Mutiger Move. 💪",
+  "GG geht auch an alle, die sich nochmals an die gleiche Aufgabe wagen. 🏅",
+  "Einmal probiert ist besser als dreimal gedacht: «Später.» 👀",
+  "Atmen, überlegen, nochmal probieren. Stabiler Plan. 🌱",
+  "Du hast dir den Aha-Moment selbst erspielt. Nice. 💡",
+  "Klingt noch komisch? Sag’s nochmal. Dein Ohr lernt mit. 🎧",
+  "Spoiler: Die Übung, die heute nervt, kann dir morgen leichtfallen. 🏆"
+];
+
+export function pupilMotivation(previous) {
+  const choices=motivations.filter(quote=>quote!==previous);
+  return choices[Math.floor(Math.random()*choices.length)];
+}

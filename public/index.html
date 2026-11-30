@@ -7,6 +7,7 @@
 <meta name="arena-api" content="">
 <meta name="theme-color" content="#f8f5ff">
 <title>Lernplattform 6R</title>
+<link rel="icon" type="image/png" href="./brain-logo.png">
 <style>
 :root {
   color-scheme: light dark;
@@ -65,7 +66,7 @@ p[role=status], p[role=alert] {overflow-wrap:anywhere}
 .panel {border:1px solid var(--line);border-radius:20px;padding:clamp(1rem,3vw,1.6rem);background:var(--card);box-shadow:var(--shadow);min-width:0}
 .site-header {max-width:1180px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .wordmark {display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.08rem;letter-spacing:-.032em}
-.brand-icon {display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--accent);color:white;font-size:1.35rem}
+.brand-icon {display:block;flex:none;width:46px;height:46px;object-fit:contain}
 main {width:min(1136px,calc(100% - 38px));margin:12px auto 48px}
 .hero {
   position:relative;isolation:isolate;overflow:hidden;color:var(--text);min-height:240px;padding:clamp(1.25rem,4vw,3rem);
@@ -395,14 +396,45 @@ body:has([data-word-game]){overflow:hidden}
 .pupil-subject[data-value=math]{background:linear-gradient(145deg,var(--hero),var(--blue))}
 .pupil-subject[data-value=english]{background:linear-gradient(145deg,var(--rose),var(--hero))}
 .pupil-subject[data-value=italiano]{background:linear-gradient(145deg,var(--mint),var(--card))}
-.pupil-assignment{margin-bottom:1rem}
 .weekly-class{padding:.85rem 1rem;background:var(--soft);border-radius:.85rem}
 .weekly-class progress{display:block;width:100%;height:.8rem;accent-color:#3c8068}
 .weekly-panel details .weekly-subjects{margin-top:.75rem}
+
+button.pupil-assignment-nav{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;background:var(--mint);color:var(--green);border-color:transparent}
+button.pupil-assignment-nav[aria-current="page"]{border-color:var(--green)}
+.assignment-count{display:inline-grid;place-items:center;min-width:1.35rem;padding:.1rem .36rem;border-radius:1rem;background:var(--green);color:var(--card);font-size:.79rem;line-height:1.2}
+.assignment-card{padding:.9rem 1rem;background:var(--card);border:1px solid var(--line);border-inline-start:.3rem solid var(--accent);border-radius:.75rem;gap:.7rem}
+.assignment-card[data-course=english]{border-inline-start-color:#bd5980}
+.assignment-card[data-course=italiano]{border-inline-start-color:#43977b}
+.assignment-card h3,.assignment-card p{margin:.25rem 0 0}
+.assignment-card p{font-size:.9rem;color:var(--muted)}
+.assignment-history,[data-form="class-challenge"]{margin-top:.8rem}
+.assignment-status{display:inline-block;padding:.18rem .5rem;border-radius:1rem;background:var(--soft);white-space:nowrap}
+.assignment-status[data-status=done]{background:var(--mint);color:var(--green)}
+.assignment-status[data-status=started]{background:var(--amber);color:var(--gold)}
+.teacher-preview-picker{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}
+.teacher-preview-picker input,.teacher-preview-picker select{width:min(100%,15rem)}
+.teacher-preview-picker .error-box{flex-basis:100%}
+
+.pupil-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.95fr);gap:clamp(1rem,3vw,2rem);align-items:center}
+.pupil-start-intro h1{font-size:clamp(2rem,6vw,3.7rem);letter-spacing:-.04em}
+.pupil-start-intro p{max-width:42ch}
+.pupil-motivation{display:grid;grid-template-columns:minmax(4.5rem,27%) minmax(0,1fr);gap:.75rem;align-items:center;padding:1rem;border:1px solid var(--line);border-radius:1.15rem;background:var(--card)}
+.pupil-motivation img{width:100%;height:auto}
+.pupil-motivation blockquote{margin:0;font-size:clamp(1rem,2.2vw,1.26rem);font-weight:720;line-height:1.3;color:var(--ink)}
+.pupil-quick-subjects h2{margin:0}
+.pupil-subjects-compact .pupil-subject{min-height:3.6rem;display:flex;align-items:center;gap:.6rem;padding:.65rem 1rem}
+.pupil-subjects-compact .subject-symbol,.pupil-subjects-compact strong{font-size:1rem}
+.assignment-dialog{max-width:min(calc(100% - 2rem),33rem);padding:1.3rem;border:1px solid var(--line);border-radius:1.15rem;background:var(--card);color:var(--text)}
+.assignment-dialog::backdrop{background:#1712298c}
+.assignment-dialog h2,.assignment-dialog p{margin:0}
+.assignment-dialog-actions{justify-content:flex-end}
+button.danger:focus-visible{outline-color:var(--red)}
+@media(max-width:710px){.pupil-start{grid-template-columns:1fr}.pupil-motivation{grid-template-columns:minmax(3.75rem,16%) minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header class="site-header"><div class="wordmark"><span class="brand-icon" aria-hidden="true">×</span> Kopfrechenarena</div><nav class="row" id="nav" aria-label="Navigation"></nav></header>
+<header class="site-header"><div class="wordmark"><img class="brand-icon" src="./brain-logo.png" width="46" height="46" alt=""> Kopfrechenarena</div><nav class="row" id="nav" aria-label="Navigation"></nav></header>
 <main id="app"></main>
 <div id="print-cards" hidden></div>
 <noscript>Aktiviere JavaScript, um in der Kopfrechenarena zu üben.</noscript>
@@ -706,7 +738,8 @@ const riddles = {
 <script type="module">
 import {createLanguageTrainer,languagePraise} from "./language-trainer.mjs";
 import {languageData} from "./language-data.mjs";
-import {nextPupilPractice,weeklySubjects} from "./pupil-overview.mjs";
+import {assignmentGroups,assignmentResult} from "./assignment-report.mjs";
+import {nextPupilPractice,pupilGreeting,pupilMotivation,weeklySubjects} from "./pupil-overview.mjs";
 import {mathRecommendations,vocabularyRecommendations} from "./teacher-insights.mjs";
 import {localDate} from "./challenge-schedule.mjs";
 import {createActivityTracker,weeklyPupilPanel,weeklyTeacherPanel} from "./weekly-challenge.mjs";
@@ -765,9 +798,43 @@ function enough(s) {
 }
 
 async function api(path,body,options={}) {
+  if(!testPupil) return requestApi(path,body,options);
+  if(path==="italiano-data") return testPupil.italiano;
+  if(path==="italiano-start") {
+    const item=testPupil.data.assignments.find(item=>item.id===body.assignment&&!item.finished);
+    if(body.assignment&&!item) throw new Error("Dieser Auftrag ist bereits erledigt.");
+    const session=testPupil;
+    const settings=item?{...item.settings,position:item.result?.attempted,score:item.result?.correct}:body;
+    const quiz=await requestApi("italiano-test-start",settings,{},teacherSession);
+    if(testPupil===session) session.italianoAssignment=item?.id;
+    return quiz;
+  }
+  if(path==="italiano-answer") {
+    const session=testPupil;
+    const feedback=await requestApi("italiano-test-answer",body,{},teacherSession);
+    if(testPupil===session&&session.italianoAssignment) {
+      const item=session.data.assignments.find(item=>item.id===session.italianoAssignment);
+      const correct=(body.position?item.result?.correct||0:0)+Number(feedback.correct);
+      item.result={correct,attempted:body.position+1,total:body.id.length};
+      if(!feedback.next) item.finished=Date.now();
+    }
+    return feedback;
+  }
+  if(path==="word-result") {
+    const item=testPupil.data.assignments.find(item=>item.id===body.assignment&&!item.finished);
+    if(item?.settings.words?.includes(body.word)) {
+      (item.wordAnswers||={})[body.word]=body.correct;
+      item.attempted=Object.keys(item.wordAnswers);
+      if(item.attempted.length===item.settings.words.length) item.finished=Date.now();
+    }
+    return {correct:body.correct};
+  }
+  throw new Error("Diese Aktion ist in der Probeansicht nicht verfügbar.");
+}
+async function requestApi(path,body,options={},identity=user) {
   const headers={};
   if(body!==undefined) headers["Content-Type"]="application/json";
-  if(user?.token) headers.Authorization="Bearer "+user.token;
+  if(identity?.token) headers.Authorization="Bearer "+identity.token;
   let response;
   try {
     response=await fetch(apiBase+"/api/"+path,{method:body===undefined?"GET":"POST",headers,
@@ -793,6 +860,7 @@ function switchTo(next) {
   window.scrollTo(0,0);
 }
 async function loadPupil() {
+  if(testPupil) {pupilData=testPupil.data;return;}
   if(practice()) {
     pupilData={rounds:testRounds,progress:testProgress,assignments:[],custom:classData?.custom||[]};
     return;
@@ -840,7 +908,7 @@ async function selectSubject(value) {
 function challengeForm() {
   if(user.role!=="teacher") return "";
   const people=classData.profiles;
-  return `<section class="panel stack"><h2>Challenge erstellen</h2>
+  return `<details class="panel" ${classData.assignments.length?"":"open"}><summary>Neuen Auftrag zuweisen</summary>
     ${teacherDraft?`<div class="notice"><strong>Vorschlag · ${esc(teacherDraft.title)}</strong>
       <p>Thema und Kinder sind vorausgewählt. Du kannst alles vor dem Zuweisen anpassen.</p></div>`:""}
     <form class="stack" data-form="class-challenge">
@@ -877,13 +945,55 @@ function challengeForm() {
       <button class="primary" type="submit" ${people.length?"":"disabled"}>Challenge zuweisen</button>
       <p role="alert" class="error-box" hidden></p>
     </form>
-  </section>`;
+  </details>`;
+}
+let selectedAssignmentGroup="";
+function clearAssignmentsDialog() {
+  return `<dialog id="clear-assignments" class="assignment-dialog" aria-labelledby="clear-assignments-title">
+    <form class="stack" data-form="clear-assignments">
+      <h2 id="clear-assignments-title">Alle Aufträge löschen?</h2>
+      <p>Das löscht alle offenen und erledigten Aufträge der Klasse in allen Fächern samt Auftragsauswertungen. Lernfortschritte und Wochenziele bleiben erhalten.</p>
+      ${classData.schedules.some(rule=>rule.active)?`<label><input type="checkbox" name="stopSchedules">
+        Geplante Wiederholungen ebenfalls stoppen</label>
+        <small>Wenn du sie weiterlaufen lässt, können ab morgen neue Aufträge entstehen.</small>`:""}
+      <p role="alert" class="error-box" hidden></p>
+      <div class="row assignment-dialog-actions">${button("Abbrechen","cancel-clear-assignments","","","autofocus")}
+        <button type="submit" class="danger">Alle Aufträge löschen</button></div>
+    </form></dialog>`;
 }
 function challengeOverview() {
-  if(!classData.assignments.length) return "";
-  return `<details class="panel stack"><summary>Aufträge der letzten 14 Tage</summary>
-    ${classData.assignments.map(item=>`<p>${esc(classData.profiles.find(p=>p.id===item.pupil)?.name||"")} ·
-      ${esc(assignmentLabel(item.settings))} · ${item.due?esc(dateLabel(item.created))+" · ":""}${item.finished?"Erledigt":"Offen"}</p>`).join("")}</details>`;
+  const groups=assignmentGroups(classData.assignments);
+  if(!groups.length) return `<section class="panel stack"><h2>Aufträge der letzten 14 Tage</h2>
+    <p>Sobald du einen Auftrag zuweist, siehst du hier die Ergebnisse pro Kind.</p></section>`;
+  const group=groups.find(item=>item.id===selectedAssignmentGroup)||groups[0];
+  const names=new Map(classData.profiles.map(child=>[child.id,child.name]));
+  const roundsByFinish=new Map();
+  for(const round of classData.rounds) {
+    const key=JSON.stringify([round.pupil,round.created]);
+    const rounds=roundsByFinish.get(key)||[];
+    rounds.push(round);roundsByFinish.set(key,rounds);
+  }
+  const math=!group.settings.subject;
+  const rows=group.items.map(item=>({item,name:names.get(item.pupil)||"Unbekanntes Profil",result:assignmentResult(item,roundsByFinish,settingKey)}))
+    .sort((a,b)=>a.name.localeCompare(b.name,"de-CH"));
+  const finished=rows.filter(({item})=>item.finished).length;
+  const started=rows.filter(({item,result})=>!item.finished&&result?.attempted).length;
+  return `<section class="panel stack" aria-labelledby="auftrag-report">
+    <div class="row between"><h2 id="auftrag-report">Aufträge der letzten 14 Tage</h2><div class="row">
+      ${button("Aktualisieren","refresh","","quiet")}${button("Alle Aufträge löschen","open-clear-assignments","","danger")}</div></div>
+    <label for="assignment-group">Auftrag auswählen<select id="assignment-group">${groups.map(entry=>
+      `<option value="${esc(entry.id)}" ${group.id===entry.id?"selected":""}>${esc(assignmentLabel(entry.settings))} · ${dateLabel(entry.created)}</option>`
+    ).join("")}</select></label>
+    <p><strong>${finished} von ${rows.length} erledigt</strong> · ${started} begonnen · ${rows.length-finished-started} offen</p>
+    <div class="overflow"><table aria-labelledby="auftrag-report">
+      <thead><tr><th scope="col">Vorname</th><th scope="col">Status</th><th scope="col">${math?"Quote (1. Versuch)":"Quote"}</th>
+      <th scope="col">${math?"Punkte":"Bearbeitet"}</th><th scope="col">Erledigt am</th></tr></thead>
+      <tbody>${rows.map(({item,name,result})=>`<tr><th scope="row">${esc(name)}</th>
+        <td><span class="assignment-status" data-status="${item.finished?"done":result?.attempted?"started":"open"}">${item.finished?"Erledigt":result?.attempted?"Begonnen":"Offen"}</span></td>
+        <td>${result?.attempted?`${pct(result.correct,result.attempted)} % (${result.correct}/${result.attempted})`:"–"}</td>
+        <td>${math?(result?.points!=null?fmt(result.points):"–"):(result?.total?`${result.attempted}/${result.total}`:"–")}</td>
+        <td>${item.finished?dateLabel(item.finished):"–"}</td></tr>`).join("")}</tbody></table></div>
+  </section>${clearAssignmentsDialog()}`;
 }
 function italianoScores() {
   const scores=italianoData.scores;
@@ -929,16 +1039,42 @@ function italianoRound() {
     ${button("Abbrechen","italiano-exit","","quiet")}</section>`;
 }
 async function startItaliano(data) {
-  italianoQuiz=await api("italiano-start",data);
+  const currentUser=user, currentPage=page;
+  const quiz=await api("italiano-start",data);
+  if(user!==currentUser||page!==currentPage||subject!=="italiano") return;
+  italianoQuiz=quiz;
   render();
 }
 
-function nextAssignmentNotice() {
-  if(user?.role!=="pupil"||page!=="home"||italianoQuiz||languageTrainer.isActive()) return "";
-  const tasks=pupilData.assignments.filter(item=>!item.finished);
-  if(!tasks.length) return "";
-  return `<div class="notice row between pupil-assignment"><strong>${tasks.length} offene ${tasks.length===1?"Challenge":"Challenges"}</strong>
-    ${button("Aufträge ansehen","progress","","quiet")}</div>`;
+function pupilAssignmentButton() {
+  const open=pupilData.assignments.filter(item=>!item.finished).length;
+  const label=open?`Meine Aufträge, ${open} offen`:"Meine Aufträge";
+  return button(`<span aria-hidden="true">📋</span> Aufträge${open?`<span class="assignment-count">${open}</span>`:""}`,
+    "pupil-assignments","","pupil-assignment-nav",`aria-label="${label}" ${page==="pupil-assignments"?'aria-current="page"':""}`);
+}
+const assignmentDate=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",day:"numeric",month:"long"});
+function pupilAssignmentCards(items) {
+  return items.map(item=>{
+    const key=item.settings.subject||"math";
+    const [label,...details]=assignmentLabel(item.settings).split(" · ");
+    const today=item.due===localDate();
+    const result=assignmentResult(item,new Map(),settingKey);
+    const info=item.finished?`Erledigt am ${dateLabel(item.finished)}`:today?"Heute fällig":item.due?
+      `Fällig am ${assignmentDate.format(new Date(item.due+"T12:00:00Z"))}`:`Zugewiesen am ${assignmentDate.format(item.created)}`;
+    return `<article class="assignment-card row between" data-course="${key}">
+      <div><small><span aria-hidden="true">${courseIcons[key]}</span> ${esc(label)}</small>
+        <h3>${esc(details.join(" · "))}</h3><p>${esc(info)}${!item.finished&&result?.attempted&&result.total?` · ${result.attempted}/${result.total} bearbeitet`:""}</p></div>
+      ${item.finished?'':button(result?.attempted?"Fortsetzen":"Starten","assigned",item.id,"primary")}</article>`;
+  }).join("");
+}
+function pupilAssignmentsPage() {
+  const tasks=pupilData.assignments;
+  const open=tasks.filter(item=>!item.finished).sort((a,b)=>(a.due||localDate(a.created)).localeCompare(b.due||localDate(b.created))||a.created-b.created);
+  const done=tasks.filter(item=>item.finished).sort((a,b)=>b.finished-a.finished);
+  return `<div class="stack"><section class="hero"><h1>Meine Aufträge</h1></section>
+    <section class="panel stack"><h2>Offen <span class="assignment-count">${open.length}</span></h2>
+    ${open.length?pupilAssignmentCards(open):"<p>Alles erledigt! 🎉</p>"}</section>
+    ${done.length?`<details class="panel"><summary>Erledigt (${done.length})</summary><div class="stack assignment-history">${pupilAssignmentCards(done)}</div></details>`:""}</div>`;
 }
 
 function challengeSchedules() {
@@ -983,29 +1119,38 @@ function wordInsight(item) {
 function englishPage() {
   return languagePracticePage("english",languageTrainer.grammar());
 }
-const zurichHour=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour:"2-digit",hourCycle:"h23"});
-const positiveGreetings=["Level-up in Sicht. 🧠","Jede kleine Runde bringt dich weiter. ⚡","Brain online. Los geht’s! 🚀"];
+const courseIcons={math:"🔢",english:"🇬🇧",italiano:"🇮🇹"};
+let motivation="";
 function nextPracticeCopy({assignment,remaining}) {
   if(assignment) return "Dein nächster Auftrag · "+assignmentLabel(assignment.settings);
   if(remaining) return `${remaining.label} · Noch ${durationLabel(remaining.seconds)} fürs Wochenziel`;
   return "Eine kurze Runde Kopfrechnen wartet auf dich.";
 }
+function pupilSubjectTiles(compact=false) {
+  const summaries={math:"Kopfrechnen und Knobelaufgaben",english:"Wörtli, Grammatik und Spiele",italiano:"Wörtli, Grammatik und Spiele"};
+  return `<div class="pupil-subjects${compact?" pupil-subjects-compact":""}">${weeklySubjects.map(([key,label])=>button(
+    `<span class="subject-symbol" aria-hidden="true">${courseIcons[key]}</span><strong>${label}</strong>${compact?"":`<small>${summaries[key]}</small>`}`,
+    "open-subject",key,"pupil-subject")).join("")}</div>`;
+}
 function pupilStartPage() {
-  const hour=Number(zurichHour.format(new Date()));
-  const greeting=hour<11?"Guten Morgen":hour<14?"Hoi":hour<18?"Guten Nachmittag":"Guten Abend";
-  const today=Number(localDate().slice(-2));
-  return `<div class="stack"><section class="pupil-start stack"><h1>${greeting}, ${esc(user.name)}!</h1>
-    <p>${positiveGreetings[today%positiveGreetings.length]}</p>
-    ${button("Jetzt üben","start-next","","primary")}
-    <p id="pupil-next-copy">${esc(nextPracticeCopy(nextPupilPractice(pupilData.assignments,weeklyState)))}</p>
-  </section>${weeklyPanel()}</div>`;
+  if(!motivation) {
+    motivation=pupilMotivation(storage.get("pupil-motivation"));
+    storage.set("pupil-motivation",motivation);
+  }
+  return `<div class="stack"><section class="pupil-start">
+    <div class="pupil-start-intro stack"><h1 id="pupil-greeting">${pupilGreeting()}, ${esc(user.name)}!</h1>
+      <p id="pupil-next-copy">${esc(nextPracticeCopy(nextPupilPractice(pupilData.assignments,weeklyState)))}</p>
+      ${button("Jetzt üben","start-next","","primary")}</div>
+    <div class="pupil-motivation">
+      <img src="./brain-logo.png" alt="" width="124" height="124">
+      <blockquote id="pupil-motivation">${esc(motivation)}</blockquote>
+    </div>
+  </section>${weeklyPanel()}
+  <section class="panel stack pupil-quick-subjects"><h2>Fach wählen</h2>${pupilSubjectTiles(true)}</section></div>`;
 }
 function pupilSubjectPage() {
-  const summaries={math:["＋","Kopfrechnen und Knobelaufgaben"],english:["🇬🇧","Wörtli, Grammatik und Spiele"],italiano:["🇮🇹","Wörtli, Grammatik und Spiele"]};
   return `<div class="stack"><section class="hero"><h1>Was möchtest du üben?</h1></section>
-    <div class="pupil-subjects">${weeklySubjects.map(([key,label])=>button(
-      `<span class="subject-symbol" aria-hidden="true">${summaries[key][0]}</span><strong>${label}</strong><small>${summaries[key][1]}</small>`,
-      "open-subject",key,"pupil-subject")).join("")}</div></div>`;
+    ${pupilSubjectTiles()}</div>`;
 }
 
 function pupilLearningTips() {
@@ -1120,7 +1265,7 @@ function syncChallengeForm(form) {
 function render() {
   syncWeeklyActivity();
   recommendations=[];
-  const pupilOverview=["pupil-start","pupil-subjects","progress"].includes(page);
+  const pupilOverview=["pupil-start","pupil-subjects","progress","pupil-assignments"].includes(page);
   document.body.dataset.subject=user&&!pupilOverview?subject:"math";
   document.querySelector(".wordmark").lastChild.textContent=user&&!pupilOverview?
     (subject==="math"?" Kopfrechenarena":" "+languageData[subject].title):" Lernplattform 6R";
@@ -1129,23 +1274,24 @@ function render() {
     teacher()?button("Abmelden","logout","","quiet"):
     navButton("Start","pupil-start",page==="pupil-start")+
     navButton("Üben","pupil-subjects",!pupilOverview||page==="pupil-subjects")+
-    navButton("Mein Fortschritt","progress",page==="progress")+
+    navButton("Mein Fortschritt","progress",page==="progress")+pupilAssignmentButton()+
     button(user.role.endsWith("Test")||user.role==="test"?"Zurück zum Dashboard":"Abmelden","logout","","quiet");
   if(user?.token&&teacher()) {
     nav.innerHTML+=`<label for="subject">Fach</label><select id="subject">
       ${weeklySubjects.map(([id,label])=>`<option value="${id}" ${subject===id?"selected":""}>${label}</option>`).join("")}</select>`;
   }
   const views={login:loginPage,teacherLogin:teacherLoginPage,"pupil-start":pupilStartPage,"pupil-subjects":pupilSubjectPage,
-    home:homePage,game:gamePage,finale:finalePage,result:resultPage,progress:progressPage,
+    home:homePage,game:gamePage,finale:finalePage,result:resultPage,progress:progressPage,"pupil-assignments":pupilAssignmentsPage,
     challenge:challengePage,riddle:riddlePage,dashboard:dashboardPage};
   const view=user&&!pupilOverview&&subject!=="math"&&page==="home"?
     (subject==="italiano"?italianoPage:englishPage):views[page];
   app.innerHTML=`<p id="banner" role="status" class="notice" ${banner?"":"hidden"}>${esc(banner)}</p>`+
-    nextAssignmentNotice()+view();
+    (testPupil?notice("Probeansicht · Deine Eingaben bleiben im Test."):"")+view();
   const challenge=app.querySelector('form[data-form="class-challenge"]');
   if(challenge) {
     syncChallengeForm(challenge);
     if(pendingTeacherDraft) {
+      challenge.closest("details").open=true;
       applyTeacherDraft(challenge,pendingTeacherDraft);
       pendingTeacherDraft=null;
     }
@@ -1560,7 +1706,7 @@ async function finish() {
   const payload={id:g.id,settings:g.config,items:g.items.map(({q,attempts})=>({q,attempts})),
     active:Math.min(g.config.duration||600,g.active/1000),elapsed,assignment:g.assignment};
   const key=settingKey(g.config);
-  const prevBest=practice()?Math.max(-Infinity,...testRounds.filter(r=>r.key===key).map(r=>r.points)):g.before;
+  const prevBest=practice()?Math.max(-Infinity,...pupilData.rounds.filter(r=>r.key===key).map(r=>r.points)):g.before;
   const isRecord=Number.isFinite(prevBest)&&stats.points>prevBest&&stats.total>0;
   const accuracy=stats.total?stats.first/stats.total:0;
   const tier=accuracy>.9?2:accuracy>=.7?1:0;
@@ -1568,7 +1714,15 @@ async function finish() {
   last={...stats,settings:g.config,items:g.items,review:g.review,rank:null,isRecord,payload,save:"",tier,
     line:fromBag(lines),motion:fromBag(finaleMotions)};
   assignment=null;
-  if(!g.review && practice() && stats.total) testRounds.unshift({...stats,...payload,key,created:Date.now()});
+  if(!g.review&&practice()&&stats.total) {
+    const finished=Date.now();
+    pupilData.rounds.unshift({...stats,...payload,key,created:finished});
+    const item=testPupil?.data.assignments.find(item=>item.id===g.assignment&&!item.finished);
+    if(item) {
+      item.finished=finished;
+      item.result={correct:stats.first,attempted:stats.total,points:stats.points};
+    }
+  }
   switchTo("finale");
   byId("finale-title").focus({preventScroll:true});
   finaleTimer=setTimeout(revealResult,7200);
@@ -1701,7 +1855,8 @@ async function recordTask(id,status) {
   if(current?.status==="solved") return;
   pupilData.progress=pupilData.progress.filter(item=>item.task!==id);
   pupilData.progress.unshift({task:id,status,updated:Date.now()});
-  if(practice()) testProgress=pupilData.progress;
+  if(testPupil) testPupil.data.progress=pupilData.progress;
+  else if(practice()) testProgress=pupilData.progress;
 }
 async function openTask(task) {
   if(!task) return;
@@ -1773,7 +1928,7 @@ function roundTable(rounds) {
       <td>${r.first}/${r.total}</td><td>${fmt(r.points)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function progressPage() {
-  const sum=sums(pupilData.rounds), tasks=pupilData.assignments;
+  const sum=sums(pupilData.rounds);
   return `<div class="stack"><section class="hero"><h1>Mein Fortschritt</h1></section>
   ${weeklyPanel()}
   ${pupilLearningTips()}
@@ -1781,9 +1936,9 @@ function progressPage() {
     ${stat(sum.rounds,"Runden")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","1. Versuch")}${stat(durationLabel(sum.active),"Aktiv geübt")}</div>
     ${bars(pupilData.rounds)}</section>
   <section class="panel stack"><h2>Meine Aufträge</h2>
-    ${tasks.length?tasks.map(item=>`<div class="notice stack"><strong>${esc(assignmentLabel(item.settings))}</strong>
-      ${item.finished?`<small>Erledigt am ${dateLabel(item.finished)}</small>`:button("Auftrag starten","assigned",item.id,"primary")}</div>`).join(""):"<p>Aktuell ist keine Übung zugewiesen.</p>"}
-  </section></div><section class="panel stack"><h2>Letzte Runden</h2>${roundTable(pupilData.rounds)}</section></div>`;
+    <p>${pupilData.assignments.filter(item=>!item.finished).length} offen</p>
+    ${button("Zu meinen Aufträgen","pupil-assignments")}
+</section></div><section class="panel stack"><h2>Letzte Runden</h2>${roundTable(pupilData.rounds)}</section></div>`;
 }
 const dateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Zurich",year:"numeric",month:"2-digit",day:"2-digit"});
 function localDay(ms) {
@@ -1799,6 +1954,9 @@ const teacherTabs=[
   ["overview","Übersicht"],["learning","Lernstand"],["assignments","Aufträge"],
   ["weekly","Wochenziel"],["class","Klasse"],["pool","Aufgabenpool"]
 ];
+function visibleTeacherTabs() {
+  return teacherTabs.filter(([key])=>key!=="pool"||subject==="math");
+}
 let teacherTab="overview", teacherDraft=null, pendingTeacherDraft=null;
 let recommendations=[];
 const subjectTitle={math:"Mathematik",italiano:"Italiano",english:"Englisch"};
@@ -1835,10 +1993,18 @@ function teachingOverview() {
       ${items.length?items.slice(0,3).map(insightRow).join(""):"<p>Gerade keine häufigen Fehler auffällig.</p>"}
       <small>${hint}</small></section>`).join("")}</div></section>`;
 }
+function testPupilPicker() {
+  const people=classData.profiles;
+  if(!people.length) return "";
+  return `<form class="teacher-preview-picker" data-form="test-profile">
+    <label>Probeansicht als<select name="pupil" required>
+      <option value="">Kind wählen</option>${options(people.map(({id,name})=>[id,name]))}
+    </select></label><button type="submit">Ansicht öffnen</button><p role="alert" class="error-box" hidden></p></form>`;
+}
 function teacherShell(content) {
   return `<div class="stack teacher-workspace">
-    <section class="teacher-heading"><p class="eyebrow">Lehrpersonenbereich</p><h1>Klassenübersicht</h1></section>
-    <nav class="teacher-menu" aria-label="Lehrpersonenbereich">${teacherTabs.map(([key,label])=>
+    <section class="teacher-heading row between"><div><p class="eyebrow">Lehrpersonenbereich</p><h1>Klassenübersicht</h1></div>${testPupilPicker()}</section>
+    <nav class="teacher-menu" aria-label="Lehrpersonenbereich">${visibleTeacherTabs().map(([key,label])=>
       button(label,"teacher-tab",key,teacherTab===key?"primary":"quiet",teacherTab===key?'aria-current="page"':"")).join("")}</nav>
     <div class="stack" id="teacher-content">${content}</div>
   </div>`;
@@ -1850,7 +2016,7 @@ function openTeacherAssignment(index) {
   pendingTeacherDraft=suggestion;
   teacherTab="assignments";detailId=null;
   switchTo("dashboard");
-  app.querySelector('form[data-form="class-challenge"] select[name="subject"]')?.focus({preventScroll:true});
+  app.querySelector('form[data-form="class-challenge"] select[name="subject"]')?.focus();
 }
 function applyTeacherDraft(form,draft) {
   form.elements.subject.value=draft.subject;
@@ -1876,11 +2042,11 @@ function applyTeacherDraft(form,draft) {
 function dashboardPage() {
   if(!classData) return "<p>Die Übersicht wird geladen …</p>";
   if(teacherTab==="overview") return teacherShell(teachingOverview());
-  if(teacherTab==="assignments") return teacherShell(challengeForm()+challengeSchedules()+vocabChallengeResults()+challengeOverview());
+  if(teacherTab==="assignments") return teacherShell(challengeForm()+challengeOverview()+challengeSchedules()+vocabChallengeResults());
   if(teacherTab==="weekly") return teacherShell(weeklyTeacherPanel(weeklyState,esc)||
     '<p>Das Wochenziel konnte nicht geladen werden.</p>'+button("Daten aktualisieren","refresh"));
   if(teacherTab==="class") return teacherShell(classManagement());
-  if(teacherTab==="pool") return teacherShell(taskPool());
+  if(teacherTab==="pool"&&subject==="math") return teacherShell(taskPool());
   if(subject!=="math") return teacherShell(languageLearningReport());
   return teacherShell(detailId?detailPage():mathLearningReport());
 }
@@ -2081,11 +2247,39 @@ async function mutateTeacher(action,payload) {
     classData.profiles=classData.profiles.filter(p=>p.id!==payload.id);
     for(const key of ["rounds","progress","assignments"]) classData[key]=classData[key].filter(p=>p.pupil!==payload.id);
   }
+  if(action==="clear-assignments") {
+    classData.assignments=[];
+    if(payload.stopSchedules) classData.schedules=[];
+  }
   if(action==="assign") classData.assignments.push(...payload.ids.map(pupil=>({id:uid(),pupil,settings:payload.settings,created:Date.now(),finished:null})));
   if(action==="new-task") classData.custom.push({...payload,id:uid(),type:payload.type||"Klassenaufgabe",title:payload.title||"Neue Herausforderung",
     answers:payload.answer.split("|").map(x=>x.trim()),options:[]});
 }
-let teacherSession=null;
+let teacherSession=null,testPupil=null,returnFromTest=null;
+async function openTestPupil(id) {
+  if(!teacher()) return;
+  const profile=classData.profiles.find(p=>p.id===id);
+  if(!profile) throw new Error("Wähle ein Kind aus.");
+  const own=rows=>(rows||[]).filter(row=>row.pupil===id);
+  const demoData=structuredClone({rounds:own(classData.rounds),progress:own(classData.progress),
+    assignments:own(classData.assignments),custom:classData.custom,wordResults:own(classData.wordResults)});
+  const weeklyChild=weeklyState?.children?.find(child=>child.name===profile.name);
+  const week=weeklyState?.enabled?{
+    enabled:true,minutes:weeklyState.minutes,prize:weeklyState.prize,end:weeklyState.end,
+    closed:weeklyState.closed,classSize:weeklyState.classSize,required:weeklyState.required,
+    completed:weeklyState.completed,ready:weeklyState.ready,classProgress:weeklyState.classProgress,
+    seconds:weeklyChild?.seconds||{},complete:Boolean(weeklyChild?.complete)
+  }:null;
+  const grammar=italianoData?{...italianoData,scores:own(italianoData.scores),errors:own(italianoData.errors)}:null;
+  returnFromTest={subject,tab:teacherTab,detailId,grammar:italianoData,weekly:weeklyState};
+  teacherSession=user;
+  testPupil={data:demoData,italiano:grammar};
+  weeklyTracker.reset();weeklyState=week;
+  languageTrainer.clear();italianoQuiz=null;assignment=null;
+  subject="math";settings=emptySetup();rankState=null;
+  user={role:"test",id:profile.id,name:profile.name};
+  await loadPupil();switchTo("pupil-start");
+}
 const languageTrainer=createLanguageTrainer({
   button,esc,render,api,showMessage,
   focusAnswer:()=>app.querySelector('form[data-form="language-answer"] input[name="answer"]')?.focus({preventScroll:true})
@@ -2102,7 +2296,7 @@ const weeklyTracker=createActivityTracker({
 });
 
 function weeklyPanel() {
-  return user?.role==="pupil"?`<div id="weekly-pupil">${weeklyPupilPanel(weeklyState,esc,page==="progress")}</div>`:"";
+  return (user?.role==="pupil"||testPupil)?`<div id="weekly-pupil">${weeklyPupilPanel(weeklyState,esc,page==="progress")}</div>`:"";
 }
 function activeWeeklySubject() {
   if(user?.role!=="pupil"||!weeklyState?.enabled||weeklyState.closed||Date.now()>=weeklyState.end||
@@ -2130,9 +2324,17 @@ async function refreshWeekly() {
 for(const type of ["pointerdown","keydown","input"]) document.addEventListener(type,event=>{
   if(event.isTrusted) weeklyTracker.interact();
 },{capture:true,passive:true});
+function refreshGreeting() {
+  const heading=byId("pupil-greeting");
+  if(!heading||!user) return;
+  const greeting=`${pupilGreeting()}, ${user.name}!`;
+  if(heading.textContent!==greeting) heading.textContent=greeting;
+}
+setInterval(refreshGreeting,60000);
 window.addEventListener("blur",()=>{weeklyFocused=false;syncWeeklyActivity();});
-window.addEventListener("focus",()=>{weeklyFocused=true;syncWeeklyActivity();void refreshWeekly();});
+window.addEventListener("focus",()=>{refreshGreeting();weeklyFocused=true;syncWeeklyActivity();void refreshWeekly();});
 document.addEventListener("visibilitychange",()=>{
+  refreshGreeting();
   weeklyFocused=document.hasFocus();
   syncWeeklyActivity();
   if(document.visibilityState==="visible") void refreshWeekly();
@@ -2163,7 +2365,10 @@ async function openPupilOverview(next) {
 }
 const actions={
   "pupil-start":()=>openPupilOverview("pupil-start"),
+  "open-clear-assignments":()=>byId("clear-assignments")?.showModal(),
+  "cancel-clear-assignments":()=>byId("clear-assignments")?.close(),
   "pupil-subjects":()=>openPupilOverview("pupil-subjects"),
+  "pupil-assignments":()=>openPupilOverview("pupil-assignments"),
   "open-subject":value=>selectSubject(value),
   "start-next":async()=>{
     const plan=nextPupilPractice(pupilData.assignments,weeklyState);
@@ -2182,7 +2387,7 @@ const actions={
     languageTrainer.assigned({settings:{subject,words:batch}});
   },
   "teacher-tab":key=>{
-    if(!teacherTabs.some(([id])=>id===key)) return;
+    if(!visibleTeacherTabs().some(([id])=>id===key)) return;
     teacherTab=key;detailId=null;teacherDraft=null;pendingTeacherDraft=null;switchTo("dashboard");
     app.querySelector('[data-action="teacher-tab"][aria-current="page"]')?.focus({preventScroll:true});
   },
@@ -2218,12 +2423,6 @@ const actions={
   "teacher-login":()=>switchTo("teacherLogin"),
   demo:async()=>{user={role:"demo",name:"Test"};await loadPupil();switchTo("pupil-start");},
   "demo-teacher":()=>{user={role:"demoTeacher"};classData=examples();switchTo("dashboard");},
-  "test-profile":async()=>{
-    subject="math";
-    teacherSession=user;
-    user={role:user.role==="teacher"?"test":"demoTest",name:"Test"};
-    settings=emptySetup();rankState=null;await loadPupil();switchTo("pupil-start");
-  },
   logout:async()=>{
     weeklyTracker.setSubject(null);
     await weeklyTracker.flush();
@@ -2232,7 +2431,13 @@ const actions={
     languageTrainer.clear();
     teacherTab="overview";teacherDraft=null;pendingTeacherDraft=null;
     subject="math";italianoQuiz=null;
-    if(teacherSession) {user=teacherSession;teacherSession=null;detailId=null;await loadTeacher();switchTo("dashboard");return;}
+    if(teacherSession&&returnFromTest) {
+      const original=returnFromTest;
+      user=teacherSession;teacherSession=null;testPupil=null;returnFromTest=null;
+      subject=original.subject;teacherTab=original.tab;detailId=original.detailId;
+      italianoData=original.grammar;weeklyState=original.weekly;
+      switchTo("dashboard");return;
+    }
     if(user?.token) await api("logout",{}).catch(()=>{});
     storage.delete("user");user=null;settings=emptySetup();rankState=null;selected.clear();detailId=null;assignment=null;
     if(connected) {try{setupNeeded=(await api("status")).setup;}catch{}}
@@ -2379,6 +2584,12 @@ document.addEventListener("change",async event=>{
     try {await selectSubject(node.value);} catch(error){node.value=subject;showMessage(error.message);}
     return;
   }
+  if(node.id==="assignment-group") {
+    selectedAssignmentGroup=node.value;
+    render();
+    byId("assignment-group")?.focus({preventScroll:true});
+    return;
+  }
   if(node.id==="word-report-pupil") {wordReportPupil=node.value;render();return;}
   if(node.form?.dataset.form==="class-challenge") syncChallengeForm(node.form);
   if(node.matches("[data-select]")) {if(node.checked) selected.add(node.value);else selected.delete(node.value);}
@@ -2394,7 +2605,14 @@ document.addEventListener("submit",async event=>{
   const submit=form.querySelector('button:not([type="button"])');
   if(submit) submit.disabled=true;
   try {
-    if(action==="weekly-settings") {
+    if(action==="clear-assignments") {
+      await mutateTeacher("clear-assignments",{confirm:true,stopSchedules:data.stopSchedules==="on"});
+      selectedAssignmentGroup="";
+      render();
+      showMessage("Alle zugewiesenen Aufträge wurden gelöscht.");
+    } else if(action==="test-profile") {
+      await openTestPupil(data.pupil);
+    } else if(action==="weekly-settings") {
       weeklyState=await api("weekly-settings",{
         enabled:data.enabled==="on",
         minutes:{math:Number(data.math),english:Number(data.english),italiano:Number(data.italiano)},
@@ -2415,7 +2633,7 @@ document.addEventListener("submit",async event=>{
         : {topic:data.topic,level:data.mathLevel,duration:Number(data.duration),
           rows:["small","large"].includes(data.topic)?new FormData(form).getAll("mathRows").map(Number):[],mix:[]};
       await mutateTeacher("assign",{ids,settings:config,challenge:true,repeat:data.repeat,through:data.through,all:data.audience==="all"});
-      teacherDraft=null;pendingTeacherDraft=null;
+      teacherDraft=null;pendingTeacherDraft=null;selectedAssignmentGroup="";
       render();showMessage(data.repeat!=="once"?"Wiederkehrende Challenge eingeplant.":`Challenge für ${ids.length} ${ids.length===1?"Kind":"Kinder"} erstellt.`);
     } else if(action==="italiano-start") {
       await startItaliano({area:data.area,level:Number(data.level),group:data.group||"tutti"});

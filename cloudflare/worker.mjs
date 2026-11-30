@@ -1,5 +1,5 @@
 import {prepareWeekly, weeklyProgress, saveWeeklySettings, recordWeeklyActivity} from "./lang/weekly.mjs";
-import {prepareLearning, vocabularySettings, wordResults, enrichAssignments, saveWord, addAssignments, generateDay, listSchedules, stopSchedule} from "./lang/learning.mjs";
+import {prepareLearning, vocabularySettings, wordResults, enrichAssignments, saveWord, addAssignments, generateDay, listSchedules, stopSchedule, clearAssignments} from "./lang/learning.mjs";
 import {audioResponse} from "./lang/audio.mjs";
 import { italiano, challengeSettings, initializeItaliano } from "./italiano/api.mjs";
 import html from "../index.html";
@@ -255,6 +255,10 @@ function makeApi(db,env) {
       await recordWeeklyActivity(db,identity,body,bad);
       return {};
     }
+    if(req.method==="POST" && ["italiano-test-start","italiano-test-answer"].includes(route)) {
+      if(identity.role!=="teacher") throw new RequestError(403,"Diese Ansicht ist für die Lehrperson bestimmt.");
+      return italiano({route,body,identity,query,db,token,bad,retention});
+    }
     if((req.method==="GET" && route==="italiano-data") ||
       (req.method==="POST" && ["italiano-start","italiano-answer","italiano-toggle"].includes(route))) {
       return italiano({route,body,identity,query,db,token,bad,retention});
@@ -308,6 +312,11 @@ function makeApi(db,env) {
     }
     if(route==="remove-pupil") {
       await query("DELETE FROM pupils WHERE id=?",String(body.id||"")).run();
+      return {};
+    }
+    if(route==="clear-assignments") {
+      if(body.confirm!==true||typeof body.stopSchedules!=="boolean") bad("Bestätige das Löschen aller Aufträge.");
+      await clearAssignments(db,body.stopSchedules);
       return {};
     }
     if(route==="stop-schedule") {
