@@ -431,6 +431,10 @@ button.pupil-assignment-nav[aria-current="page"]{border-color:var(--green)}
 .assignment-dialog-actions{justify-content:flex-end}
 button.danger:focus-visible{outline-color:var(--red)}
 @media(max-width:710px){.pupil-start{grid-template-columns:1fr}.pupil-motivation{grid-template-columns:minmax(3.75rem,16%) minmax(0,1fr)}}
+.learning-sort{min-height:32px;padding:.25rem .3rem;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap}
+.learning-sort span{color:var(--muted)}
+th[aria-sort] .learning-sort span{color:var(--accent)}
+.learning-sort:hover{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -2050,13 +2054,45 @@ function dashboardPage() {
   if(subject!=="math") return teacherShell(languageLearningReport());
   return teacherShell(detailId?detailPage():mathLearningReport());
 }
+const mathLearningColumns=[
+  {key:"name",label:"Vorname",value:p=>p.name},
+  {key:"last",label:"Letzte Aktivität",value:p=>p.lastActivity},
+  {key:"active",label:"Aktiv geübt",value:p=>p.stats.active},
+  {key:"rounds",label:"Runden",value:p=>p.stats.rounds},
+  {key:"tasks",label:"Aufgaben",value:p=>p.stats.total},
+  {key:"points",label:"Punkte",value:p=>p.stats.points},
+  {key:"accuracy",label:"1. Versuch",value:p=>p.stats.total?p.stats.first/p.stats.total:null},
+  {key:"extra",label:"Zusatz neu",value:p=>p.remaining}
+];
+const learnerNames=new Intl.Collator("de-CH",{numeric:true,sensitivity:"base"});
+let mathLearningSort={key:"name",ascending:true};
+function mathLearningSortHeader({key,label}) {
+  const selected=mathLearningSort.key===key;
+  const order=mathLearningSort.ascending?"ascending":"descending";
+  const arrow=selected?(mathLearningSort.ascending?"↑":"↓"):"↕";
+  return `<th scope="col" ${selected?`aria-sort="${order}"`:""}>
+    ${button(`${label} <span aria-hidden="true">${arrow}</span>`,"math-learning-sort",key,"learning-sort")}
+  </th>`;
+}
+function compareMathLearners(a,b) {
+  const {key,ascending}=mathLearningSort;
+  const {value}=mathLearningColumns.find(column=>column.key===key);
+  const first=value(a),second=value(b);
+  const byName=learnerNames.compare(a.name,b.name);
+  if(first===null||second===null) return Number(first===null)-Number(second===null)||byName;
+  const delta=key==="name"?byName:first-second;
+  return delta*(ascending?1:-1)||byName;
+}
+
 function mathLearningReport() {
   const rounds=visibleRounds(), sum=sums(rounds);
   const size=builtin.length+classData.custom.length;
   const people=classData.profiles.map(pupil=>{
     const r=rounds.filter(r=>r.pupil===pupil.id);
     const extra=classData.progress.filter(p=>p.pupil===pupil.id);
-    return {...pupil,stats:sums(r),r,remaining:size-extra.length,solved:extra.filter(p=>p.status==="solved").length};
+    const stats=sums(r);
+    const lastActivity=Math.max(stats.last,...extra.map(item=>item.updated))||null;
+    return {...pupil,stats,lastActivity,r,remaining:size-extra.length};
   });
   const gains=[];
   for(const p of people) {
@@ -2076,8 +2112,8 @@ function mathLearningReport() {
   <section class="panel stack"><div class="row between"><h2>Übungsleistungen</h2><div class="row">
     ${[["week","Diese Woche"],["fortnight","Letzte 14 Tage"]].map(([key,label])=>button(label,"period",key,"chip",`aria-pressed="${period===key}"`)).join("")}</div></div>
     <div class="stats">${stat(sum.rounds,"Runden")}${stat(sum.total,"Aufgaben")}${stat(sum.total?`${pct(sum.first,sum.total)} %`:"—","Im ersten Versuch richtig")}</div>
-    ${people.length?`<div class="overflow"><table><thead><tr><th>Vorname</th><th>Letzte Aktivität</th><th>Aktiv geübt</th><th>Runden</th><th>Aufgaben</th><th>Punkte</th><th>1. Versuch</th><th>Zusatz neu</th></tr></thead>
-      <tbody>${people.map(p=>`<tr><td>${button(esc(p.name),"detail",p.id)}</td><td>${dateLabel(Math.max(p.stats.last,...classData.progress.filter(x=>x.pupil===p.id).map(x=>x.updated)))}</td>
+    ${people.length?`<div id="math-learning-scroll" class="overflow"><table><thead><tr>${mathLearningColumns.map(mathLearningSortHeader).join("")}</tr></thead>
+      <tbody>${[...people].sort(compareMathLearners).map(p=>`<tr><td>${button(esc(p.name),"detail",p.id)}</td><td>${dateLabel(p.lastActivity)}</td>
         <td>${durationLabel(p.stats.active)}</td><td>${p.stats.rounds}</td><td>${p.stats.total}</td><td>${fmt(p.stats.points)}</td>
         <td>${p.stats.total?`${pct(p.stats.first,p.stats.total)} % (${p.stats.first}/${p.stats.total})`:"—"}</td><td>${p.remaining}</td></tr>`).join("")}</tbody></table></div>`:
      "<p>Sobald du Profile anlegst, erscheinen sie hier.</p>"}</section>
@@ -2506,6 +2542,17 @@ const actions={
   "check-option":checkTask,
   refresh:async()=>{await loadTeacher();render();showMessage("Übersicht aktualisiert.");},
   period:value=>{period=value;render();},
+  "math-learning-sort":key=>{
+    if(!mathLearningColumns.some(column=>column.key===key)) return;
+    mathLearningSort={key,ascending:mathLearningSort.key===key?!mathLearningSort.ascending:key==="name"};
+    const scrollLeft=byId("math-learning-scroll")?.scrollLeft||0;
+    render();
+    const table=byId("math-learning-scroll");
+    if(table) {
+      table.scrollLeft=scrollLeft;
+      table.querySelector('[aria-sort] button')?.focus({preventScroll:true});
+    }
+  },
   detail:id=>{detailId=id;detailMode="";assignSettings=emptySetup();switchTo("dashboard");},
   assign:async id=>{await mutateTeacher("assign",{ids:[id],settings:assignSettings});render();showMessage("Die Übung wurde zugewiesen.");},
   "class-link":async()=>{try{await navigator.clipboard.writeText(linkForClass());showMessage("Klassenlink kopiert.");}
