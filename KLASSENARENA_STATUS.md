@@ -22,3 +22,7 @@ Für die Arena gelten die bisherigen Rollen. Der Spielserver führt jeweils eine
 10. Lokale Proben mit 22 und 30 Verbindungen, zwei Lehrpersonen und Wiederverbindung. Darstellung und bestehende Funktionen prüfen. Vor Freigabe Test in einer getrennten Umgebung.
 
 Bisherige Prüfung: vollständiger Vergleich der Git-Bäume. Noch kein Laufzeittest. Keine produktive Änderung.
+
+## Etappe 2a
+
+Gemeinsame Spielregeln, Aufgaben aus der Lernplattform und die Wertung für fünf Rennvarianten sind vorbereitet. `node --test tests/live.test.mjs` prüft sechs Fälle mit synthetischen Daten. Als Nächstes folgen Netzwerk, Oberfläche und Browserproben. Die Varianten Geisterfahrt und Turnier sind noch offen.
