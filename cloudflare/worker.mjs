@@ -1,3 +1,4 @@
+export {Classroom} from "./live/room.mjs";
 import {prepareWeekly, weeklyProgress, saveWeeklySettings, recordWeeklyActivity} from "./lang/weekly.mjs";
 import {prepareLearning, vocabularySettings, wordResults, enrichAssignments, saveWord, addAssignments, generateDay, listSchedules, stopSchedule, clearAssignments} from "./lang/learning.mjs";
 import {audioResponse} from "./lang/audio.mjs";
@@ -226,6 +227,24 @@ function makeApi(db,env) {
       await query("DELETE FROM attempts WHERE scope=?",scope).run();
       return {token:await newSession("pupil",pupil.id),role:"pupil",name:pupil.name,id:pupil.id};
     }
+    if(route==="live" && req.method==="GET" && req.headers.get("Upgrade")?.toLowerCase()==="websocket") {
+      if(req.headers.get("Origin")!==url.origin) throw new RequestError(403,"Quelle ungültig.");
+      const [protocol,cred=""]=String(req.headers.get("Sec-WebSocket-Protocol")||"").split(/,\s*/);
+      if(protocol!=="arena-v1") bad("Ungültige Verbindung.");
+      const classKey=await getConfig("classKey");
+      if(!classKey||!env.CLASSROOM) throw new RequestError(503,"Die Klassenarena ist noch nicht eingerichtet.");
+      let access;
+      if(/^guest\.[A-F0-9]{10}$|^guest\.[a-f0-9-]{36}$/.test(cred)){
+        await checkAttempts("live:"+hash(req.headers.get("CF-Connecting-IP")||""),60);
+        access={id:"guest",key:cred.slice(6),expires:Date.now()+7200000};
+      } else {
+        const current=await session({headers:new Headers({Authorization:"Bearer "+cred})});
+        if(!current.pupil&&current.role!=="teacher") throw new RequestError(403,"Kein Zugang.");
+        access={id:current.role==="teacher"?"host":current.pupil,expires:current.expires};
+      }
+      const room=env.CLASSROOM.getByName(hash(classKey));
+      return room.fetch("https://private.invalid/live",{headers:{Upgrade:"websocket","Sec-WebSocket-Protocol":"arena-v1","X-Room-Role":JSON.stringify(access)}});
+    }
     const identity=await session(req);
     if(req.method==="POST" && route==="logout") {
       await query("DELETE FROM sessions WHERE token=?",identity.token).run();
@@ -386,7 +405,8 @@ export default {
       if(key && !safeEqual(key.value,hash(Buffer.from(env.ARENA_PIN_KEY,"hex")))) {
         return Response.json({error:"Der PIN-Schlüssel passt nicht zur Datenbank."},{status:503,headers});
       }
-      return Response.json(await makeApi(env.DB,env)(request,url),{headers});
+      const result=await makeApi(env.DB,env)(request,url);
+      return result instanceof Response?result:Response.json(result,{headers});
     } catch(error) {
       if(!error.status) console.error(error);
       return Response.json({error:error.status?error.message:"Der Server konnte die Anfrage nicht abschliessen."},{status:error.status||500,headers});

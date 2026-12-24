@@ -21,3 +21,11 @@ crons = ["17 * * * *"]
 
 [assets]
 directory = "./public"
+
+[[durable_objects.bindings]]
+name = "CLASSROOM"
+class_name = "Classroom"
+
+[[migrations]]
+tag = "klassenarena-v1"
+new_sqlite_classes = ["Classroom"]
