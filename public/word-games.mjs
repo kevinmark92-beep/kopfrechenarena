@@ -139,7 +139,7 @@ export function createWordGames({esc,button,render,api,showMessage,shuffle,speak
     return `<div class="word-game-meta"><strong>Wort ${game.index+1} / ${game.pairs.length}</strong>
       <span>${game.points} richtig</span><span><span data-game-time>${Math.ceil(fallTime*(1-(result?.progress??timing()))/1000)} s</span></span>
       ${!result?button(game.pausedAt===null?"Pause":"Weiter spielen","language-game-pause","","quiet"):""}</div>
-      <div class="word-game-prompt"><h3>${esc(word.word)}</h3>${button("Anhören","language-game-hear","","quiet")}</div>
+      <div class="word-game-prompt"><h3>${esc(word.word)}</h3>${game.pairs[game.index].animal?"":button("Anhören","language-game-hear","","quiet")}</div>
       ${result?`<div class="notice word-game-result" role="status" data-answer-state="${result.correct?"correct":"wrong"}">
         <strong class="${result.correct?"language-reaction":""}">${result.correct?praise(game.subject,game.points-1):result.expired?"Die Zeit ist abgelaufen.":"Das war eine andere Übersetzung."}</strong>
         <p>${esc(word.word)} · ${esc(word.translation)}</p>

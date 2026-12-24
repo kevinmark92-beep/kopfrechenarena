@@ -1,4 +1,5 @@
 import {levels,topics,estimate,pick,task,matches,forPlayer} from './catalog.mjs'
+import {animals,collectionKey} from './animals.mjs'
 export const games={picture:'Das geheime Bild',mountain:'Erobert den Calanda',boss:'Bosskampf',race:'Das Klassenrennen',football:'Klassenfussball',egg:'Das geheimnisvolle Ei'}
 export const races={solo:'Klasse gegen eine Lehrperson',trio:'Klasse gegen zwei Lehrpersonen',duo:'Klasse gegen Lehrpersonenteam',duel:'Lehrperson gegen Lehrperson',teams:'Zwei Klassenteams'}
 export const bonuses={series:'Spezialpunkt nach 5 Richtigen',fever:'15 Sekunden Fiebermodus',spirit:'Teamgeist ab 80 %',surprise:'Überraschungsaufgaben',extra:'15 Sekunden Zeitbonus'}
@@ -26,7 +27,7 @@ export function settings(raw){
   c.bonuses=Object.keys(bonuses).filter(k=>raw.bonuses?.includes(k))
   return c
 }
-export function create(raw,roster,now=Date.now()){
+export function create(raw,roster,now=Date.now(),album={}){
   const c=settings(raw),players=[]
   function add(id,name,level,team,adult=false){
     players.push({id,name,level,team,adult,ready:id==='host',total:0,correct:0,streak:0,points:0,active:0,miss:[]})
@@ -38,7 +39,9 @@ export function create(raw,roster,now=Date.now()){
   if(!players.length&&!(racing&&c.race==='duel'))throw Error('Wähle Kinder für die Runde aus.')
   if(racing&&c.race!=='teams')add('host',c.teacher,c.teacherLevel,c.race==='duel'?0:1,true)
   if(needsGuest(c))add('guest',c.guest,c.guestLevel,c.race==='trio'?2:1,true)
-  return {id:crypto.randomUUID(),created:now,c,players,phase:'lobby',elapsed:0,limit:c.duration*1000,seed:Math.random(),event:'',until:0,spirit:false,extra:false,fever:false}
+  const all=animals.map((_,i)=>i),fresh=all.filter(i=>!Object.hasOwn(album,'egg'+i))
+  const animal=pick(fresh.length?fresh:all)
+  return {id:crypto.randomUUID(),animal,created:now,c,players,phase:'lobby',elapsed:0,limit:c.duration*1000,seed:Math.random(),event:'',until:0,spirit:false,extra:false,fever:false}
 }
 export const player=(s,id)=>s.players.find(p=>p.id===id)
 export const elapsed=(s,now)=>s.elapsed+(s.phase==='play'?Math.max(0,now-s.start):0)
@@ -169,8 +172,9 @@ export function snapshot(s,id,now=Date.now()){
   const v={id:s.id,phase:s.phase,game,team,tiles,peak,monster,motif,seed:s.seed,
     now,ms,wait:s.phase==='play'?Math.max(0,s.start-now):0,limit:s.limit,
     fever:c.bonuses.includes('fever')?c.duration*500:null,
-    event:ms<s.until?s.event:'',target:s.target||estimate(c,game==='race'?1:Math.max(1,score.n)),
+    event:ms<s.until?s.event:'',target:s.target||c.target||estimate(c,game==='race'?1:Math.max(1,score.n)),
     ...score,won:s.won,result:s.result,football:game==='football'?football(s,ms):null}
+  if(s.won&&game==="egg")v.animal=s.animal
   if(host){
     v.config=c
     v.roster=s.players.map(({id,name,team,ready,total,correct,active,streak,points,miss,adult})=>({id,name,team,ready,total,correct,active,streak,points,miss,adult}))
@@ -180,4 +184,15 @@ export function snapshot(s,id,now=Date.now()){
     if(s.phase==='play'&&p.ready)v.me.q=forPlayer(p.q)
   }
   return v
+}
+
+export function award(s,album,now=Date.now()){
+  if(s?.phase!=='end'||s.saved)return false
+  s.saved=true
+  if(s.won){
+    const k=collectionKey({...s,...s.c})
+    const item=album[k]??={at:now,wins:0}
+    item.wins++
+  }
+  return s.won
 }

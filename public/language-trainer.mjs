@@ -1,3 +1,12 @@
+import {animalWords} from "./live/animals.mjs";
+let collection={}
+export function trainingAlbum(next){collection=next||{}}
+function trainingData(subject){
+  const original=languageData[subject]
+  if(!original)return original
+  const extra=animalWords(subject,collection,original.portions.length+1)
+  return extra.length?{...original,words:[...original.words,...extra],portions:[...original.portions,"Unsere entdeckten Tiere"]}:original
+}
 import { createWordGames } from "./word-games.mjs";
 import { narration } from "./narration.mjs";
 import { checkLanguageAnswer } from "./answer-variants.mjs";
@@ -70,10 +79,12 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
     try {await clip.play();} catch {cantPlay();}
   }
   function start(subject, fields) {
-    const lc=languageData[subject];
+    const lc=trainingData(subject);
     const mode=fields.get("mode"),direction=fields.get("direction");
     const portions=fields.getAll("portions").map(Number);
     const grammar=Number(fields.get("grammar"));
+    if(portions.some(n=>n>languageData[subject].portions.length)&&["listen","speak","sentence"].includes(mode))
+      throw new Error("Für die Tierkarten kannst du Wörter schreiben, auswählen, Lernkarten oder Wortspiele verwenden.");
     if(["memory","falling"].includes(mode)) {
       if(!portions.length) throw new Error("Wähle mindestens eine Portion.");
       preferences[subject]={portions,direction};
@@ -112,7 +123,7 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
     activity.choices=shuffle([...options]);
   }
   function form(subject) {
-    const lc=languageData[subject],pref=preferences[subject];
+    const lc=trainingData(subject),pref=preferences[subject];
     return `<section class="panel stack" id="word-trainer"><h2>Wörtertrainer</h2>
       <form data-form="language-start" class="stack">
         <fieldset><legend>Portionen wählen</legend><div class="portion-grid">
@@ -131,7 +142,7 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
       </form>
       <details><summary>Wortliste ansehen und anhören</summary><div class="spread">
       ${lc.portions.map((name,i)=>`<details><summary>${esc(name)}</summary><ul class="word-list">
-        ${lc.words.filter(w=>w.portion===i+1).map(w=>`<li>${button("Anhören","language-word",w.id,"quiet")} <strong>${esc(w.word)}</strong> · ${esc(w.translation)}</li>`).join("")}</ul></details>`).join("")}</div></details>
+        ${lc.words.filter(w=>w.portion===i+1).map(w=>`<li>${w.animal?"":button("Anhören","language-word",w.id,"quiet")} <strong>${esc(w.word)}</strong> · ${esc(w.translation)}</li>`).join("")}</ul></details>`).join("")}</div></details>
     </section>`;
   }
   function grammar() {
@@ -168,7 +179,7 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
       word?(direction==="de"?current.word:current.translation):current.prompt;
     const solution=word?(direction==="de"?current.translation:current.word):current.solution;
     const hearNow=mode==="listen"||(word&&direction==="de");
-    const audioButton=button("Anhören","language-play","","quiet");
+    const audioButton=current.animal?"":button("Anhören","language-play","","quiet");
     const inputLabel=mode==="grammar"?"Fehlendes Wort":mode==="sentence"?"Dein Satz":"Deine Antwort";
     let controls;
     if(feedback) {
@@ -270,7 +281,7 @@ export function createLanguageTrainer({button,esc,render,focusAnswer,api,showMes
     }
   }
   function action(name,value,subject) {
-    const lc=languageData[subject];
+    const lc=trainingData(subject);
     if(name==="language-game-close") {
       clear();render();
       document.querySelector('#word-trainer button[data-game]')?.focus({preventScroll:true});

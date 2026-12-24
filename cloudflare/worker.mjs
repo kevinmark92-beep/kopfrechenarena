@@ -246,6 +246,15 @@ function makeApi(db,env) {
       return room.fetch("https://private.invalid/live",{headers:{Upgrade:"websocket","Sec-WebSocket-Protocol":"arena-v1","X-Room-Role":JSON.stringify(access)}});
     }
     const identity=await session(req);
+    if(route==="live-profiles"&&req.method==="GET"&&identity.role==="teacher"){
+      const {results}=await query("SELECT id,name FROM pupils ORDER BY name COLLATE NOCASE").all();
+      return {profiles:results};
+    }
+    if(route==="live-album"&&req.method==="GET"&&env.CLASSROOM){
+      const key=await getConfig("classKey");
+      if(!key)return {};
+      return env.CLASSROOM.getByName(hash(key)).fetch("https://private.invalid/album",{headers:{"X-Collection":"yes"} }).then(r=>r.json());
+    }
     if(req.method==="POST" && route==="logout") {
       await query("DELETE FROM sessions WHERE token=?",identity.token).run();
       return {};

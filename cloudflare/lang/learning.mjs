@@ -1,3 +1,4 @@
+import {animalWords} from "../../public/live/animals.mjs";
 import {initializeItaliano} from "../italiano/api.mjs";
 import { languageData } from "../../public/language-data.mjs";
 import { checkLanguageAnswer } from "../../public/answer-variants.mjs";
@@ -6,6 +7,7 @@ const retention=14*86400000;
 const formatDay=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich",year:"numeric",month:"2-digit",day:"2-digit"});
 const dateKey=now=>formatDay.format(now);
 const wordsById=new Map(Object.entries(languageData).flatMap(([subject,lc])=>lc.words.map(word=>[word.id,{...word,subject}])));
+for(const subject of ['english','italiano'])for(const item of animalWords(subject,null,0))wordsById.set(item.id,item);
 const randomToken=()=>crypto.randomUUID();
 const tables=[
   `CREATE TABLE IF NOT EXISTS vocabulary_attempts (

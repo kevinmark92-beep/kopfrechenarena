@@ -435,6 +435,8 @@ button.danger:focus-visible{outline-color:var(--red)}
 .learning-sort span{color:var(--muted)}
 th[aria-sort] .learning-sort span{color:var(--accent)}
 .learning-sort:hover{background:var(--soft)}
+.live-entry{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1rem;font-weight:700;background:var(--soft);color:var(--accent);text-decoration:none;border-radius:14px}
+.live-entry.primary,.live-entry:hover{color:white;background:var(--accent)}
 </style>
 </head>
 <body>
@@ -640,6 +642,8 @@ const riddles = {
 };
 </script>
 <script type="module">
+import {invitation} from "./live/invitation.mjs";
+import {trainingAlbum} from "./language-trainer.mjs";
 import {questionText,makeQuestion,nextQuestion} from "./live/math.mjs";
 import {createLanguageTrainer,languagePraise} from "./language-trainer.mjs";
 import {languageData} from "./language-data.mjs";
@@ -771,8 +775,9 @@ async function loadPupil() {
     return;
   }
   const token=user?.token;
-  const [pupil,week]=await Promise.all([api("pupil"),api("weekly-challenge").catch(()=>null)]);
+  const [pupil,week,album]=await Promise.all([api("pupil"),api("weekly-challenge").catch(()=>null),api("live-album").catch(()=>({}))]);
   if(user?.token!==token) return;
+  trainingAlbum(album);
   pupilData=pupil;
   if(week) applyWeekly(week);
 }
@@ -1045,7 +1050,8 @@ function pupilStartPage() {
   return `<div class="stack"><section class="pupil-start">
     <div class="pupil-start-intro stack"><h1 id="pupil-greeting">${pupilGreeting()}, ${esc(user.name)}!</h1>
       <p id="pupil-next-copy">${esc(nextPracticeCopy(nextPupilPractice(pupilData.assignments,weeklyState)))}</p>
-      ${button("Jetzt üben","start-next","","primary")}</div>
+      ${button("Jetzt üben","start-next","","primary")}
+      ${user?.role==="pupil"&&!testPupil?'<a class="live-entry" id="live-invite" href="./klassenarena.html">Klassenarena LIVE</a>':""}</div>
     <div class="pupil-motivation">
       <img src="./brain-logo.png" alt="" width="124" height="124">
       <blockquote id="pupil-motivation">${esc(motivation)}</blockquote>
@@ -1192,6 +1198,7 @@ function render() {
     (subject==="italiano"?italianoPage:englishPage):views[page];
   app.innerHTML=`<p id="banner" role="status" class="notice" ${banner?"":"hidden"}>${esc(banner)}</p>`+
     (testPupil?notice("Probeansicht · Deine Eingaben bleiben im Test."):"")+view();
+  invitation(user);
   const challenge=app.querySelector('form[data-form="class-challenge"]');
   if(challenge) {
     syncChallengeForm(challenge);
@@ -1909,7 +1916,7 @@ function testPupilPicker() {
 function teacherShell(content) {
   return `<div class="stack teacher-workspace">
     <section class="teacher-heading row between"><div><p class="eyebrow">Lehrpersonenbereich</p><h1>Klassenübersicht</h1></div>${testPupilPicker()}</section>
-    <nav class="teacher-menu" aria-label="Lehrpersonenbereich">${visibleTeacherTabs().map(([key,label])=>
+    <nav class="teacher-menu" aria-label="Lehrpersonenbereich"><a class="live-entry" href="./klassenarena.html">Klassenarena LIVE</a>${visibleTeacherTabs().map(([key,label])=>
       button(label,"teacher-tab",key,teacherTab===key?"primary":"quiet",teacherTab===key?'aria-current="page"':"")).join("")}</nav>
     <div class="stack" id="teacher-content">${content}</div>
   </div>`;

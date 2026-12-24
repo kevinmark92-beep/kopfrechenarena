@@ -64,3 +64,39 @@ test('Alle Spielvarianten erreichen einen gültigen Endzustand',()=>{
   tick(s,150000);assert.equal(s.phase,'end');assert.ok(s.result)
  }
 })
+
+import {award} from '../public/live/game.mjs'
+import {animals,animalWords} from '../public/live/animals.mjs'
+test('100 verschiedene Karten, nur echte Freischaltungen im Wortschatz, keine doppelten Belohnungen',()=>{
+ const album={}
+ assert.equal(animals.length,100)
+ for(const i of [0,1,2])assert.equal(new Set(animals.map(row=>row[i])).size,100)
+ for(let i=0;i<100;i++){
+   const s=create({...defaults(),game:'egg',target:1},roster.slice(0,1),0,album)
+   send(s,'p0','ready');send(s,'host','start')
+   assert.equal(snapshot(s,'screen',3500).animal,undefined)
+   answer(s,'p0')
+   assert.ok(award(s,album))
+   assert.equal(award(s,album),false)
+   assert.equal(Object.keys(album).length,i+1)
+ }
+ assert.equal(animalWords('english',album,6).length,100)
+ assert.equal(animalWords('italiano',{egg0:{}},7)[0].word,'lo stambecco')
+})
+test('Ein Fehler kostet keine Punkte. Gleiche Spielstände bleiben nach dem Neuladen erhalten.',()=>{
+ const s=start({game:'picture',target:23,bonuses:[]})
+ assert.equal(snapshot(s,'screen',0).target,23)
+ answer(s,'p1');answer(s,'p1',5200,'falsch')
+ assert.equal(snapshot(s,'screen',5200).points,1)
+ assert.deepEqual(JSON.parse(JSON.stringify(snapshot(s,'p1',5200))),JSON.parse(JSON.stringify(snapshot(JSON.parse(JSON.stringify(s)),'p1',5200))))
+})
+test('Teamgeist, Serie und Fiebermodus werden nur zur vorgesehenen Zeit ausgelöst',()=>{
+ const s=start({game:'boss',target:130,duration:60,bonuses:['spirit','series','fever']},5)
+ for(let i=0;i<3;i++)assert.equal(answer(s,'p'+i).points,1)
+ assert.equal(answer(s,'p3').points,4)
+ assert.equal(answer(s,'p4').points,1)
+ for(const at of [6000,8000,12000])answer(s,'p0',at)
+ assert.equal(answer(s,'p0',15000).points,2)
+ assert.equal(answer(s,'p0',33000).points,2)
+ assert.equal(answer(s,'p0',48000).points,1)
+})
